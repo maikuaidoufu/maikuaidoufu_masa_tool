@@ -82,7 +82,8 @@ MIT，见 [LICENSE](LICENSE)。
 
 - MaLiLib by masa — LGPLv3
 - Litematica by masa — LGPLv3（可选前置）
-- 主菜单按钮使用的两枚图标裁自 Litematica 的 `gui_widgets.png`（by masa，LGPLv3）
+
+主菜单按钮的两枚图标为本模组原创绘制，适用项目 MIT 许可。
 
 ---
 
@@ -164,4 +165,5 @@ Third-party dependencies and assets:
 
 - MaLiLib by masa — LGPLv3
 - Litematica by masa — LGPLv3 (optional prerequisite)
-- The two main-menu button icons are cropped from Litematica's `gui_widgets.png` (by masa, LGPLv3)
+
+The two main-menu button icons are original artwork created for this mod under the project's MIT license.
