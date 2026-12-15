@@ -18,9 +18,12 @@ public final class GuiGroupList
     extends GuiListBase<RegionGroup, WidgetGroupEntry, WidgetGroupList>
     implements ISelectionListener<RegionGroup>, GroupStoreListener
 {
+    private static final int LIST_Y = 50;
+    private static final int BOTTOM_MARGIN = 24;
+
     public GuiGroupList(Screen parent)
     {
-        super(12, 64);
+        super(12, LIST_Y);
         setParent(parent);
         setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title.regions"));
     }
@@ -34,7 +37,7 @@ public final class GuiGroupList
     @Override
     protected int getBrowserHeight()
     {
-        return getScreenHeight() - 88;
+        return getScreenHeight() - LIST_Y - BOTTOM_MARGIN;
     }
 
     @Override
@@ -57,7 +60,7 @@ public final class GuiGroupList
             ClientActions.requestSnapshot();
         }
 
-        setListPosition(12, 64);
+        setListPosition(12, LIST_Y);
         reCreateListWidget();
         getListWidget().refreshEntries();
     }
