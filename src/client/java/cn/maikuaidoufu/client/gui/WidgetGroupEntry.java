@@ -153,9 +153,10 @@ public final class WidgetGroupEntry extends WidgetListEntryBase<RegionGroup>
         String title = StringUtils.translate(this.group.defaultGroup()
             ? "maikuaidoufu_masa_tool.confirm.clear_title"
             : "maikuaidoufu_masa_tool.confirm.delete_title");
-        String message = StringUtils.translate(this.group.defaultGroup()
-            ? "maikuaidoufu_masa_tool.confirm.clear_message"
-            : "maikuaidoufu_masa_tool.confirm.delete_message", this.group.name(), this.group.entries().size());
+        String message = this.group.defaultGroup()
+            ? StringUtils.translate("maikuaidoufu_masa_tool.confirm.clear_message", this.group.entries().size())
+            : StringUtils.translate("maikuaidoufu_masa_tool.confirm.delete_message",
+                this.group.name(), this.group.entries().size());
 
         GuiBase.openGui(new GuiConfirm(title, List.of(message), () ->
         {
