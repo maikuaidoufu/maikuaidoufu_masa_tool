@@ -8,14 +8,14 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Mod main menu in the style of Litematica's main menu: title at the top,
- * feature and configuration entries in two columns on the upper left, then
- * version and author information below the configuration entry.
+ * feature and configuration entries in two columns on the upper left, and the
+ * author credit in the lower-left corner.
  */
 public final class GuiMainMenu extends GuiBase
 {
     public GuiMainMenu()
     {
-        this.setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title.main_menu", version()));
+        this.setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title.main_menu", displayVersion()));
     }
 
     @Override
@@ -37,18 +37,17 @@ public final class GuiMainMenu extends GuiBase
         ButtonGeneric configButton = new ButtonGeneric(configX, y, -1, 20, config, ModButtonIcons.CONFIGURATION);
         this.addButton(configButton, (button, mouseButton) -> GuiBase.openGui(new GuiConfigMenu(this)));
 
-        int infoY = y + 20 + 8;
         String author = StringUtils.translate("maikuaidoufu_masa_tool.main_menu.author");
-        int infoWidth = Math.max(configButton.getWidth(), this.getStringWidth(author) + 4);
-        this.addLabel(configX + 2, infoY, infoWidth, 12, 0xFFAAAAAA,
-            StringUtils.translate("maikuaidoufu_masa_tool.general.version", version()));
-        this.addLabel(configX + 2, infoY + 14, infoWidth, 12, 0xFFAAAAAA, author);
+        this.addLabel(x, this.getScreenHeight() - 16, this.getStringWidth(author) + 4, 12, 0xFFAAAAAA, author);
     }
 
-    private static String version()
+    /** Shows only the mod version (2.0.0 from 2.0.0+26.1.2); the suffix is the MC target. */
+    private static String displayVersion()
     {
-        return FabricLoader.getInstance().getModContainer(MasaToolMod.MOD_ID)
+        String version = FabricLoader.getInstance().getModContainer(MasaToolMod.MOD_ID)
             .map(container -> container.getMetadata().getVersion().getFriendlyString())
             .orElse("?");
+        int plus = version.indexOf('+');
+        return plus >= 0 ? version.substring(0, plus) : version;
     }
 }

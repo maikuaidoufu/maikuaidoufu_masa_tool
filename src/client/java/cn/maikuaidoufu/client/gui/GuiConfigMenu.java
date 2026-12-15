@@ -11,9 +11,11 @@ import net.minecraft.client.input.KeyEvent;
 
 /**
  * Litematica-style configuration screen: text-sized category tabs in one row
- * at the top, followed by the config list with an open search box. Rendering
- * and hotkeys share this screen instead of being separate sub-menus. Escape
- * returns to the parent menu.
+ * at the top, followed by the config list. The magnifier toggles the search
+ * box; on this screen it also carries a keybind capture button so a bound
+ * hotkey can be used as the search parameter. Rendering and hotkeys share
+ * this screen instead of being separate sub-menus. Escape returns to the
+ * parent menu.
  */
 public final class GuiConfigMenu extends GuiConfigsBase
 {
@@ -60,9 +62,14 @@ public final class GuiConfigMenu extends GuiConfigsBase
             x += width + 2;
         }
 
-        // The search icon/field is provided by MaLiLib's config list. Show the
-        // search box immediately instead of requiring an extra click.
-        this.getListWidget().getSearchBarWidget().setSearchOpen(true);
+    }
+
+    @Override
+    protected boolean useKeybindSearch()
+    {
+        // MaLiLib then uses WidgetSearchBarConfigs: search box + a right-side
+        // keybind button (shows "无" until a key is captured) as search input.
+        return true;
     }
 
     @Override

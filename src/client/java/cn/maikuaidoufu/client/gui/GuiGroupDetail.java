@@ -1,8 +1,6 @@
 package cn.maikuaidoufu.client.gui;
 
-import cn.maikuaidoufu.client.ClientActions;
 import cn.maikuaidoufu.client.ClientGroupStore;
-import cn.maikuaidoufu.client.ClientHighlightStore;
 import cn.maikuaidoufu.client.GroupStoreListener;
 import cn.maikuaidoufu.region.RegionEntry;
 import cn.maikuaidoufu.region.RegionGroup;
@@ -18,12 +16,15 @@ public final class GuiGroupDetail
     extends GuiListBase<RegionEntry, WidgetEntry, WidgetEntryList>
     implements ISelectionListener<RegionEntry>, GroupStoreListener
 {
+    private static final int LIST_Y = 50;
+    private static final int BOTTOM_MARGIN = 24;
+
     private final UUID groupId;
     private final Screen parent;
 
     public GuiGroupDetail(UUID groupId, Screen parent)
     {
-        super(12, 64);
+        super(12, LIST_Y);
         this.groupId = groupId;
         this.parent = parent;
         setParent(parent);
@@ -54,7 +55,7 @@ public final class GuiGroupDetail
     @Override
     protected int getBrowserHeight()
     {
-        return getScreenHeight() - 88;
+        return getScreenHeight() - LIST_Y - BOTTOM_MARGIN;
     }
 
     @Override
@@ -75,7 +76,7 @@ public final class GuiGroupDetail
             ? StringUtils.translate("maikuaidoufu_masa_tool.group.default")
             : group.name());
         createHeader(group);
-        setListPosition(12, 64);
+        setListPosition(12, LIST_Y);
         reCreateListWidget();
         getListWidget().refreshEntries();
     }
@@ -83,34 +84,6 @@ public final class GuiGroupDetail
     private void createHeader(RegionGroup group)
     {
         int y = 26;
-        int x = 12;
-
-        if (!group.defaultGroup() && ClientGroupStore.canEditGroup(group))
-        {
-            ButtonGeneric rename = new ButtonGeneric(x, y, -1, 20,
-                StringUtils.translate("maikuaidoufu_masa_tool.button.rename"));
-            rename.setX(x);
-            addButton(rename, (button, mouseButton) ->
-                GuiBase.openGui(new GuiRenameGroup(group.id(), this)));
-            x = rename.getX() + rename.getWidth() + 4;
-        }
-
-        boolean canMaster = ClientGroupStore.canEditGroup(group);
-        HintOnOff master = new HintOnOff(x, y, -1, false,
-            "maikuaidoufu_masa_tool.button.enabled", group.enabled());
-        master.setEnabled(canMaster);
-        GuiHints.set(master, canMaster ? "" : StringUtils.translate("maikuaidoufu_masa_tool.hover.no_permission"));
-        addButton(master, (button, mouseButton) ->
-            ClientActions.setGroupEnabled(group.id(), !group.enabled()));
-        x = master.getX() + master.getWidth() + 4;
-
-        HintOnOff highlight = new HintOnOff(x, y, -1, false,
-            "maikuaidoufu_masa_tool.button.wireframe", ClientHighlightStore.groupOverride(group.id()));
-        addButton(highlight, (button, mouseButton) ->
-        {
-            ClientHighlightStore.toggleGroup(group.id());
-            initGui();
-        });
 
         boolean canAdd = ClientGroupStore.canCreateEntry(group);
         int right = getScreenWidth() - 10;

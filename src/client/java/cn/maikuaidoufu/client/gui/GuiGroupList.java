@@ -113,7 +113,8 @@ public final class GuiGroupList
             status = StringUtils.translate("maikuaidoufu_masa_tool.status.group_count", getListWidget().getCurrentEntries().size());
         }
 
-        drawString(ctx, status, 12, 51, 0xFFAAAAAA);
+        // Top row: group count flush left, "Import from Litematica..." flush right.
+        drawString(ctx, status, 12, 32, 0xFFAAAAAA);
 
         if (ClientGroupStore.isConnected() && ClientGroupStore.groups().isEmpty())
         {

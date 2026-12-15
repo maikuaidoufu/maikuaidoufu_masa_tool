@@ -34,14 +34,15 @@ class UiLabelsTest
         assertEquals("B站：买块豆腐撞死算了", zh.get(NS + "main_menu.author").getAsString());
         assertEquals("渲染", zh.get(NS + "config_menu.render").getAsString());
         assertEquals("热键", zh.get(NS + "config_menu.hotkeys").getAsString());
-        assertEquals("启用：%s", zh.get(NS + "button.enabled").getAsString());
-        assertEquals("线框：%s", zh.get(NS + "button.wireframe").getAsString());
+        assertEquals("启用: %s", zh.get(NS + "button.enabled").getAsString());
+        assertEquals("线框: %s", zh.get(NS + "button.wireframe").getAsString());
         assertEquals("§a是§r", zh.get(NS + "label.yes").getAsString());
         assertEquals("§c否§r", zh.get(NS + "label.no").getAsString());
 
         for (String removed : new String[] {
             "button.switch", "button.highlight", "button.render_highlights",
             "button.back", "button.xray_render", "hover.xray_render", "title.hotkeys", "title.render",
+            "button.rename", "button.save", "title.rename", "general.version",
             "tab.regions", "tab.hotkeys", "tab.general", "label.source", "title"
         })
         {
