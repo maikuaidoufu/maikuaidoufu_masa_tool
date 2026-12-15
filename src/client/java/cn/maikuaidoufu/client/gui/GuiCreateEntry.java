@@ -196,7 +196,7 @@ public final class GuiCreateEntry extends GuiBase
     {
         if (this.parent != null)
         {
-            this.mc.setScreen(this.parent);
+            this.mc.gui.setScreen(this.parent);
         }
         else
         {

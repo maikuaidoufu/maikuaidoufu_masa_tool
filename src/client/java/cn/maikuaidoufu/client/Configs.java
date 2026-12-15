@@ -76,7 +76,7 @@ public final class Configs implements IConfigHandler
             {
                 Minecraft mc = Minecraft.getInstance();
 
-                if (mc.screen == null)
+                if (mc.gui.screen() == null)
                 {
                     GuiBase.openGui(new GuiMainMenu());
                 }
@@ -92,7 +92,7 @@ public final class Configs implements IConfigHandler
             {
                 Minecraft mc = Minecraft.getInstance();
 
-                if (mc.screen == null)
+                if (mc.gui.screen() == null)
                 {
                     GuiBase.openGui(new GuiGroupList(new GuiMainMenu()));
                 }

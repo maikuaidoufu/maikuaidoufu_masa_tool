@@ -61,7 +61,7 @@ public final class RegionHighlightRenderer implements IRenderer
             // One context and one draw call for every visible outline of this
             // frame. Previously each box allocated its own context and draw.
             try (RenderContext ctx = new RenderContext(
-                () -> "maikuaidoufu_masa_tool/region_outlines", pipeline))
+                () -> "maikuaidoufu_masa_tool/region_outlines", pipeline, 0))
             {
                 BufferBuilder builder = ctx.getBuilder();
                 boolean any = appendVisibleOutlines(builder, frustum, dimension, RenderUtils.camPos());

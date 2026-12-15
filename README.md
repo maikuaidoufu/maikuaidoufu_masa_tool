@@ -4,6 +4,9 @@
 
 ---
 
+> 本分支适用于 **Minecraft 26.2**；26.1.2 请使用 `main` 分支。
+> This branch targets **Minecraft 26.2**; use `main` for 26.1.2.
+
 <a id="zh-cn"></a>
 
 ## 简体中文
@@ -14,7 +17,7 @@ Doufu's Masa Tool 是一个 Fabric 模组：**在指定区域内阻止观察者�
 
 ### 使用
 
-- 默认按 `C+F` 打开主菜单；页面左上角用「模组名 v版本号 主菜单 => 页面名」显示当前位置（主菜单只显示 `v2.0.0`，省略 `+26.1.2` 目标版本后缀），作者信息位于主菜单左下角。各级菜单都可用 `Esc` 返回上一层，不再提供返回按钮。
+- 默认按 `C+F` 打开主菜单；页面左上角用「模组名 v版本号 主菜单 => 页面名」显示当前位置（主菜单只显示 `v2.0.0`，省略 `+26.2` 目标版本后缀），作者信息位于主菜单左下角。各级菜单都可用 `Esc` 返回上一层，不再提供返回按钮。
 - 打开「配置菜单」后，顶部横排的「渲染」「热键」标签用于切换分类；菜单会记住上次离开时选中的标签，下次打开或重启后直接回到该标签，初始默认是「渲染」。搜索框默认隐藏，点击放大镜才展开；右侧还可以点热键按钮并按下按键，用该热键作为搜索条件（未绑定时显示「无」）。在「热键」标签里可以修改「打开界面」的热键（默认 `C+F`），以及新增的「打开区域侦测器禁用」热键（默认不绑定，点一下后按想设置的按键即可），按下它会直接进入区域侦测器禁用分组列表。
 - 主菜单点击「区域侦测器禁用」进入分组列表：左上是灰色的「共 n 个分组」，右上是「从投影导入…」。创建分组后进入分组配置页，左上角同样显示灰色的「共 n 个区域」，右上角只保留「新建区域」按钮；两页的列表都紧贴顶部按钮下方。
 - 分组和子区域的开关只影响自身；只有同时启用的分组和子区域会生效。服务端判定并持久化，所有改动会同步给有权限的客户端。
@@ -84,8 +87,8 @@ MIT，见 [LICENSE](LICENSE)。
 
 `libs/` 里两个 jar 是第三方依赖，各有独立许可：
 
-- `malilib` 0.28.12 by masa — LGPLv3
-- `litematica` 0.27.14 by masa — LGPLv3
+- `malilib` 0.29.7 by masa — LGPLv3
+- `litematica` 0.28.9 by masa — LGPLv3
 
 主菜单「区域侦测器禁用」和「配置菜单」按钮左侧的图标取自 Litematica 的 `gui_widgets.png`（by masa，LGPLv3），仅截取了对应的两个 14×14 图标条。
 
@@ -101,7 +104,7 @@ Since 2.0.0 the project only keeps region-scoped observer suppression. The nethe
 
 ### Usage
 
-- Press `C+F` by default to open the main menu. The top-left title shows the breadcrumb "mod name vversion Main Menu => page name" (the main menu shows only `v2.0.0`, without the `+26.1.2` target suffix), and the author credit sits at the lower left. In every menu, `Esc` returns to the previous level; there are no Back buttons.
+- Press `C+F` by default to open the main menu. The top-left title shows the breadcrumb "mod name vversion Main Menu => page name" (the main menu shows only `v2.0.0`, without the `+26.2` target suffix), and the author credit sits at the lower left. In every menu, `Esc` returns to the previous level; there are no Back buttons.
 - In "Config Menu", the "Rendering" and "Hotkeys" tabs sit in a row at the top and switch categories. The menu remembers the tab you last left it on and reopens there (also across restarts); it starts on "Rendering" until changed. The search box is hidden by default and opens when the magnifier is clicked; the button on its right captures a hotkey to use as a search parameter (showing "NONE" when unbound). Under "Hotkeys" you can change "Open GUI" (default `C+F`) and the new "Open Observer Suppression" hotkey (unbound by default; click it and press a key to assign one), which opens the group list directly.
 - Click "Observer Suppression" in the main menu to open the group list: the grey group count sits at the upper left and "Import from placement..." at the upper right. Inside a group's configuration page, the grey region count is at the upper left and only the "New Sub-region" button remains at the upper right; both lists sit right below the top buttons.
 - Group and sub-region switches only affect themselves; only a sub-region whose group is also enabled takes effect. The server decides and persists everything, and broadcasts changes to clients that are allowed to see them.
@@ -171,7 +174,7 @@ MIT, see [LICENSE](LICENSE).
 
 The two jars in `libs/` are third-party dependencies with separate licenses:
 
-- `malilib` 0.28.12 by masa — LGPLv3
-- `litematica` 0.27.14 by masa — LGPLv3
+- `malilib` 0.29.7 by masa — LGPLv3
+- `litematica` 0.28.9 by masa — LGPLv3
 
 The icons on the left of the main menu's "Observer Suppression" and "Config Menu" buttons are taken from Litematica's `gui_widgets.png` (by masa, LGPLv3): only the two 14×14 three-state icon strips were cropped.

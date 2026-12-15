@@ -30,10 +30,10 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	clientCompileOnly files("libs/malilib-fabric-26.1.2-0.28.12.jar")
-	clientCompileOnly files("libs/litematica-fabric-26.1.2-0.27.14.jar")
-	clientRuntimeOnly files("libs/malilib-fabric-26.1.2-0.28.12.jar")
-	clientRuntimeOnly files("libs/litematica-fabric-26.1.2-0.27.14.jar")
+	clientCompileOnly files("libs/malilib-fabric-26.2-0.29.7.jar")
+	clientCompileOnly files("libs/litematica-fabric-26.2-0.28.9.jar")
+	clientRuntimeOnly files("libs/malilib-fabric-26.2-0.29.7.jar")
+	clientRuntimeOnly files("libs/litematica-fabric-26.2-0.28.9.jar")
 
 	testImplementation platform("org.junit:junit-bom:5.11.4")
 	testImplementation "org.junit.jupiter:junit-jupiter"

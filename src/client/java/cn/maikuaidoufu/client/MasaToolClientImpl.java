@@ -116,7 +116,7 @@ public final class MasaToolClientImpl
 
     private static void notifyScreen(Minecraft mc)
     {
-        if (mc.screen instanceof GroupStoreListener listener)
+        if (mc.gui.screen() instanceof GroupStoreListener listener)
         {
             listener.onGroupsChanged();
         }
