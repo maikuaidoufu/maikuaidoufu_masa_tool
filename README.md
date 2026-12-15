@@ -35,7 +35,7 @@ Doufu's Masa Tool 是作者 **B站：买块豆腐撞死算了** 为自己日常�
 
 #### 服务端：`config/maikuaidoufu_masa_tool-server.json`
 
-首次启动自动生成；旧配置缺少新增字段时会自动补上默认值并写回。修改后重启服务端生效。
+首次启动自动生成；修改后重启服务端生效。
 
 | 参数 | 默认值 | 作用 |
 |---|---|---|
@@ -45,8 +45,6 @@ Doufu's Masa Tool 是作者 **B站：买块豆腐撞死算了** 为自己日常�
 | `maxTotalEntries` | `8192` | 所有分组内最大子区域总数，范围 `1`–`8192` |
 
 权限不足的玩家无法查看或管理区域；按下打开界面的快捷键时不会进入菜单，而是在聊天框提示红字 `模组Doufu's Masa Tool所需的最低权限为n`（`n` 为当前配置值）。
-
-旧版 `config/maikuaidoufu_masa_tool-permissions.json`、逐功能权限键和 `/masatool reload` 已移除，旧文件不再读取。
 
 #### 客户端：`config/maikuaidoufu_masa_tool.json`
 
@@ -59,7 +57,10 @@ Doufu's Masa Tool 是作者 **B站：买块豆腐撞死算了** 为自己日常�
 
 #### 客户端：`config/maikuaidoufu_masa_tool-highlights.json`
 
-客户端线框显示偏好，按分组/子区域 UUID 保存：`groups` 保存各分组的线框开关，`entries` 保存各子区域的线框开关；缺省为开启。
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `groups` | `{}` | 按分组 UUID 保存该组线框是否显示，值为 `true` / `false`；列表里没有的分组默认显示 |
+| `entries` | `{}` | 按子区域 UUID 保存该子区域线框是否显示，值为 `true` / `false`；列表里没有的子区域默认显示 |
 
 ### 构建与测试
 
@@ -116,7 +117,7 @@ Press **`C + F`** by default to open the mod's main menu. It can be changed in g
 
 #### Server: `config/maikuaidoufu_masa_tool-server.json`
 
-Generated on first start; older configs missing newly added fields get the defaults written back automatically. Restart the server after editing.
+Generated on first start. Restart the server after editing.
 
 | Option | Default | Purpose |
 |---|---|---|
@@ -126,8 +127,6 @@ Generated on first start; older configs missing newly added fields get the defau
 | `maxTotalEntries` | `8192` | Maximum total sub-regions across all groups, range `1`–`8192` |
 
 Players below the required level cannot view or manage regions. Pressing an open-GUI hotkey does not open the menu; a red chat message is shown instead (on a Chinese client: `模组Doufu's Masa Tool所需的最低权限为n`, where `n` is the configured level).
-
-The old `config/maikuaidoufu_masa_tool-permissions.json`, per-feature permission keys and `/masatool reload` have been removed and are no longer read.
 
 #### Client: `config/maikuaidoufu_masa_tool.json`
 
@@ -140,7 +139,10 @@ The old `config/maikuaidoufu_masa_tool-permissions.json`, per-feature permission
 
 #### Client: `config/maikuaidoufu_masa_tool-highlights.json`
 
-Stores client-side wireframe preferences keyed by group/sub-region UUID: `groups` holds each group's wireframe switch and `entries` each sub-region's switch; missing entries default to enabled.
+| Option | Default | Purpose |
+|---|---|---|
+| `groups` | `{}` | Per-group UUID -> `true` / `false`: whether to draw that group's wireframe; groups missing from the map are shown by default |
+| `entries` | `{}` | Per-sub-region UUID -> `true` / `false`: whether to draw that sub-region's wireframe; entries missing from the map are shown by default |
 
 ### Build and tests
 
