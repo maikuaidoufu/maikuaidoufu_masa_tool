@@ -4,9 +4,9 @@ import java.util.UUID;
 
 public final class RegionLimits
 {
-    // v5: region-only build. The portal log, chunk watcher and verifier export
-    // were removed, and the permission mask only covers region features now.
-    public static final int PROTOCOL_VERSION = 5;
+    // v6: group changes are sent as incremental upsert/remove payloads after
+    // the initial snapshot; snapshot requests are rate limited.
+    public static final int PROTOCOL_VERSION = 6;
 
     public static final int MAX_GROUPS = 256;
     public static final int MAX_ENTRIES_PER_GROUP = 256;
@@ -15,7 +15,15 @@ public final class RegionLimits
     public static final int MAX_SOURCE_LENGTH = 160;
     public static final int MAX_DIMENSION_LENGTH = 128;
     public static final int MAX_COORDINATE = 30_000_000;
+    /** Maximum size of ordinary mutation / single-group payloads. */
     public static final int MAX_PAYLOAD_SIZE = 2 * 1024 * 1024;
+    /**
+     * Maximum encoded size of a full group-list snapshot. At the limits above
+     * the worst case (all strings using three UTF-8 bytes per character) is
+     * roughly 7.1 MiB, so the snapshot needs a larger allowance than the
+     * smaller mutation payloads. RegionPayloadSizeTest keeps this in sync.
+     */
+    public static final int MAX_SNAPSHOT_PAYLOAD_SIZE = 8 * 1024 * 1024;
 
     public static final UUID DEFAULT_GROUP_ID = new UUID(0L, 0L);
 

@@ -63,15 +63,16 @@ Doufu's Masa Tool 是一个 Fabric 模组：**在指定区域内阻止观察者�
 - 默认 `viewRegions: OPS` 意味着普通玩家拿到的是**空的区域列表，也看不到高亮框**。想让所有人都能看到就设为 `EVERYONE`。观察者抑制本身由服务端判定，不受影响。
 - 权限文件支持 `//` 行注释和 `/* ... */` 块注释；自动重写时会保留手写在对应键上方的注释。
 - 旧版本权限文件里的 `portalLog`、`chunkMonitor` 已不再使用，加载时会被自动移除。
-- 服务端会重新校验每一次操作，改客户端也绕不过去。协议当前为 **v5**，与 1.1.0（v4）及更早版本不兼容，客户端与服务端必须一起更新。
+- 服务端会重新校验每一次操作，改客户端也绕不过去。协议当前为 **v6**（增量同步与快照限流），与旧版本客户端或服务端不兼容，两端必须一起更新。
 - 服务端数量限额仍在 `config/maikuaidoufu_masa_tool-server.json`（分组数、每组子区域数、总子区域数）。
 
-### 构建
+### 构建与测试
 
 需要 JDK 25。
 
 ```
 ./gradlew build
+./gradlew test
 ```
 
 产物在 `build/libs/`，`./gradlew runClient` 启动开发客户端。
@@ -146,15 +147,16 @@ Allowed values:
 - With the default `viewRegions: OPS`, ordinary players get an **empty region list and no outlines**. Set it to `EVERYONE` if everyone should see the regions. Observer suppression itself is server-authoritative and still works.
 - The permissions file accepts `//` line comments and `/* ... */` block comments. Hand-written comments above a key survive automatic rewrites.
 - `portalLog` and `chunkMonitor` from older permissions files are no longer used and are removed when the file is loaded.
-- The server re-checks every action, so a modified client cannot bypass these rules. The protocol is now **v5** and is incompatible with 1.1.0 (v4) and older versions; update client and server together.
+- The server re-checks every action, so a modified client cannot bypass these rules. The protocol is now **v6** (incremental sync and rate-limited snapshot requests) and is incompatible with older clients or servers; update both together.
 - Server-side limits still live in `config/maikuaidoufu_masa_tool-server.json` (groups, sub-regions per group, total sub-regions).
 
-### Build
+### Build and tests
 
 Requires JDK 25.
 
 ```
 ./gradlew build
+./gradlew test
 ```
 
 The jar lands in `build/libs/`. `./gradlew runClient` starts a development client.

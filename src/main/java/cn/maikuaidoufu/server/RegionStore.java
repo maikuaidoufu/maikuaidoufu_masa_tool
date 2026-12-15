@@ -27,13 +27,16 @@ import net.minecraft.world.level.storage.LevelResource;
  */
 public final class RegionStore
 {
-    private static final int SCHEMA_VERSION = 1;
+    static final int SCHEMA_VERSION = 1;
+    private static final int SAVE_RETRY_INTERVAL_TICKS = 200;
     private static final String DIRECTORY = "maikuaidoufu_masa_tool";
     private static final String FILE_NAME = "regions.json";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static Path file;
     private static boolean saveBlocked;
+    private static boolean dirty;
+    private static int retryTicks;
 
     private RegionStore()
     {
@@ -44,31 +47,47 @@ public final class RegionStore
         file = server.getWorldPath(LevelResource.ROOT).resolve(DIRECTORY).resolve(FILE_NAME);
         RegionManager.clear();
         saveBlocked = false;
+        dirty = false;
+        retryTicks = 0;
 
         boolean fileExisted = Files.exists(file);
         LoadStats stats = new LoadStats();
+        boolean unsupportedSchema = false;
 
         if (fileExisted)
         {
             try
             {
                 JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
-                JsonArray groupsJson = root.has("groups") ? root.getAsJsonArray("groups") : new JsonArray();
-                List<RegionGroup> loaded = new ArrayList<>();
+                int schemaVersion = readSchemaVersion(root);
 
-                for (JsonElement element : groupsJson)
+                if (schemaVersion > SCHEMA_VERSION)
                 {
-                    RegionGroup group = readGroup(element, stats);
-
-                    if (group != null)
-                    {
-                        loaded.add(group);
-                    }
+                    saveBlocked = true;
+                    unsupportedSchema = true;
+                    MasaToolMod.LOGGER.error(
+                        "Region data at {} uses schema version {}, newer than supported version {}; keeping the file untouched and disabling saves",
+                        file, schemaVersion, SCHEMA_VERSION);
                 }
+                else
+                {
+                    JsonArray groupsJson = root.has("groups") ? root.getAsJsonArray("groups") : new JsonArray();
+                    List<RegionGroup> loaded = new ArrayList<>();
 
-                RegionManager.setGroups(loaded);
-                MasaToolMod.LOGGER.info("Loaded {} groups ({} entries) from {}",
-                    loaded.size(), RegionManager.totalEntryCount(), file);
+                    for (JsonElement element : groupsJson)
+                    {
+                        RegionGroup group = readGroup(element, stats);
+
+                        if (group != null)
+                        {
+                            loaded.add(group);
+                        }
+                    }
+
+                    RegionManager.setGroups(loaded);
+                    MasaToolMod.LOGGER.info("Loaded {} groups ({} entries, schema v{}) from {}",
+                        loaded.size(), RegionManager.totalEntryCount(), schemaVersion, file);
+                }
             }
             catch (Exception e)
             {
@@ -79,6 +98,12 @@ public final class RegionStore
         else
         {
             MasaToolMod.LOGGER.info("No region data yet, creating {}", file);
+        }
+
+        if (unsupportedSchema)
+        {
+            // Never overwrite data written by a newer version of the mod.
+            return;
         }
 
         if (!saveBlocked && fileExisted && stats.total() > 0)
@@ -93,6 +118,45 @@ public final class RegionStore
         {
             save();
         }
+    }
+
+    /**
+     * Reads the data schema version. Files predating the version field are
+     * treated as version 1. Missing/garbled versions are invalid data, while
+     * valid versions newer than {@link #SCHEMA_VERSION} are handled by the
+     * caller as read-only (the file must not be rewritten or moved).
+     */
+    static int readSchemaVersion(JsonObject root)
+    {
+        if (!root.has("version"))
+        {
+            return 1;
+        }
+
+        JsonElement element = root.get("version");
+
+        if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber())
+        {
+            throw new IllegalArgumentException("Invalid region schema version: " + element);
+        }
+
+        int version;
+
+        try
+        {
+            version = Integer.parseInt(element.getAsString());
+        }
+        catch (NumberFormatException e)
+        {
+            throw new IllegalArgumentException("Invalid region schema version: " + element);
+        }
+
+        if (version < 1)
+        {
+            throw new IllegalArgumentException("Invalid region schema version: " + version);
+        }
+
+        return version;
     }
 
     private static boolean moveAside(Path source)
@@ -112,7 +176,7 @@ public final class RegionStore
         }
     }
 
-    private static void backup(Path source)
+    static void backup(Path source)
     {
         if (!Files.exists(source))
         {
@@ -121,15 +185,10 @@ public final class RegionStore
 
         Path target = source.resolveSibling(FILE_NAME + ".bak");
 
-        if (Files.exists(target))
-        {
-            return;
-        }
-
         try
         {
-            Files.copy(source, target);
-            MasaToolMod.LOGGER.warn("Some region data could not be read; kept a copy at {}", target);
+            Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+            MasaToolMod.LOGGER.warn("Some region data could not be read; refreshed the backup at {}", target);
         }
         catch (IOException e)
         {
@@ -150,11 +209,16 @@ public final class RegionStore
         return false;
     }
 
-    public static void save()
+    /**
+     * Writes the region data. On failure the in-memory state is kept and
+     * marked dirty so {@link #tick()} can retry; callers also get a chance to
+     * tell the acting player that the change was not persisted.
+     */
+    public static synchronized boolean save()
     {
         if (file == null || saveBlocked)
         {
-            return;
+            return false;
         }
 
         JsonObject root = new JsonObject();
@@ -182,10 +246,34 @@ public final class RegionStore
             {
                 Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
             }
+
+            dirty = false;
+            retryTicks = 0;
+            return true;
         }
         catch (IOException e)
         {
+            dirty = true;
+            retryTicks = 0;
             MasaToolMod.LOGGER.error("Failed to save region data to {}", file, e);
+            return false;
+        }
+    }
+
+    /**
+     * Called once per server tick; retries a failed save ten seconds after the
+     * most recent attempt.
+     */
+    public static synchronized void tick()
+    {
+        if (!dirty || saveBlocked || file == null)
+        {
+            return;
+        }
+
+        if (++retryTicks >= SAVE_RETRY_INTERVAL_TICKS)
+        {
+            save();
         }
     }
 

@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4fc;
 import org.joml.Vector4f;
@@ -28,7 +29,6 @@ public final class RegionHighlightRenderer implements IRenderer
 {
     private static final float LINE_WIDTH = 1.5f;
     private static boolean loggedError;
-    private static boolean loggedOutlineError;
 
     @Override
     public void onRenderWorldLast(RenderTarget target, Matrix4fc matrix, CameraRenderState cameraState,
@@ -44,44 +44,44 @@ public final class RegionHighlightRenderer implements IRenderer
 
         boolean xray = Configs.XRAY_HIGHLIGHTS.getBooleanValue();
         String dimension = mc.level.dimension().identifier().toString();
+        RenderPipeline pipeline = xray
+            ? MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
+            : occludedPipeline();
 
         try
         {
-            for (RegionGroup group : ClientGroupStore.groups())
+            if (pipeline == null)
             {
-                if (!ClientHighlightStore.isGroupHighlighted(group))
+                // MaLiLib did not expose a usable line pipeline. Keep the old
+                // helper as a fallback instead of hiding every outline.
+                renderFallback(frustum, dimension);
+                return;
+            }
+
+            // One context and one draw call for every visible outline of this
+            // frame. Previously each box allocated its own context and draw.
+            try (RenderContext ctx = new RenderContext(
+                () -> "maikuaidoufu_masa_tool/region_outlines", pipeline))
+            {
+                BufferBuilder builder = ctx.getBuilder();
+                boolean any = appendVisibleOutlines(builder, frustum, dimension, RenderUtils.camPos());
+
+                if (!any)
                 {
-                    continue;
+                    return;
                 }
 
-                Color4f color = colorFor(group);
+                MeshData mesh = builder.build();
 
-                for (RegionEntry entry : group.entries())
+                if (mesh != null)
                 {
-                    if (!entry.dimension().equals(dimension)
-                        || !ClientHighlightStore.isEntryHighlighted(group, entry))
+                    try
                     {
-                        continue;
+                        ctx.draw(mesh, false, true);
                     }
-
-                    Color4f entryColor = group.enabled() && entry.enabled()
-                        ? color
-                        : new Color4f(0.55f, 0.55f, 0.55f, 1.0f);
-
-                    Box box = entry.box();
-                    BlockPos pos1 = new BlockPos(box.minX(), box.minY(), box.minZ());
-                    BlockPos pos2 = new BlockPos(box.maxX(), box.maxY(), box.maxZ());
-
-                    if (xray)
+                    finally
                     {
-                        // MaLiLib's helper uses a NO_DEPTH pipeline: outlines stay visible
-                        // through terrain. That is the opt-in "X-ray render" behaviour.
-                        RenderUtils.renderAreaOutline(pos1, pos2, LINE_WIDTH,
-                            entryColor, entryColor, entryColor);
-                    }
-                    else
-                    {
-                        renderOccludedOutline(pos1, pos2, entryColor);
+                        mesh.close();
                     }
                 }
             }
@@ -96,11 +96,7 @@ public final class RegionHighlightRenderer implements IRenderer
         }
     }
 
-    /**
-     * Draws the same 12 edges as MaLiLib's area outline, but with a pipeline
-     * that respects the depth buffer, so blocks in front hide the outline.
-     */
-    private static void renderOccludedOutline(BlockPos pos1, BlockPos pos2, Color4f color)
+    private static RenderPipeline occludedPipeline()
     {
         RenderPipeline pipeline = MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_LEQUAL_DEPTH;
 
@@ -114,67 +110,126 @@ public final class RegionHighlightRenderer implements IRenderer
             pipeline = MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE;
         }
 
-        if (pipeline == null)
+        return pipeline;
+    }
+
+    /**
+     * Appends all visible outlines to one buffer. Boxes outside the camera
+     * frustum are rejected before any vertex is written.
+     */
+    private static boolean appendVisibleOutlines(BufferBuilder builder, Frustum frustum,
+                                                 String dimension, Vec3 cam)
+    {
+        boolean any = false;
+
+        for (RegionGroup group : ClientGroupStore.groups())
         {
-            // MaLiLib did not register a depth-tested pipeline. Keep the outlines
-            // visible instead of failing or silently hiding everything.
-            RenderUtils.renderAreaOutline(pos1, pos2, LINE_WIDTH, color, color, color);
-            return;
-        }
-
-        Vec3 cam = RenderUtils.camPos();
-        float minX = (float) (Math.min(pos1.getX(), pos2.getX()) - cam.x);
-        float minY = (float) (Math.min(pos1.getY(), pos2.getY()) - cam.y);
-        float minZ = (float) (Math.min(pos1.getZ(), pos2.getZ()) - cam.z);
-        float maxX = (float) (Math.max(pos1.getX(), pos2.getX()) - cam.x + 1.0);
-        float maxY = (float) (Math.max(pos1.getY(), pos2.getY()) - cam.y + 1.0);
-        float maxZ = (float) (Math.max(pos1.getZ(), pos2.getZ()) - cam.z + 1.0);
-
-        try (RenderContext ctx = new RenderContext(
-            () -> "maikuaidoufu_masa_tool/region_outline", pipeline))
-        {
-            BufferBuilder builder = ctx.getBuilder();
-
-            // Edges along X
-            line(builder, minX, minY, minZ, maxX, minY, minZ, color);
-            line(builder, minX, maxY, minZ, maxX, maxY, minZ, color);
-            line(builder, minX, minY, maxZ, maxX, minY, maxZ, color);
-            line(builder, minX, maxY, maxZ, maxX, maxY, maxZ, color);
-
-            // Edges along Y
-            line(builder, minX, minY, minZ, minX, maxY, minZ, color);
-            line(builder, maxX, minY, minZ, maxX, maxY, minZ, color);
-            line(builder, minX, minY, maxZ, minX, maxY, maxZ, color);
-            line(builder, maxX, minY, maxZ, maxX, maxY, maxZ, color);
-
-            // Edges along Z
-            line(builder, minX, minY, minZ, minX, minY, maxZ, color);
-            line(builder, maxX, minY, minZ, maxX, minY, maxZ, color);
-            line(builder, minX, maxY, minZ, minX, maxY, maxZ, color);
-            line(builder, maxX, maxY, minZ, maxX, maxY, maxZ, color);
-
-            MeshData mesh = builder.build();
-
-            if (mesh != null)
+            if (!ClientHighlightStore.isGroupHighlighted(group))
             {
-                try
+                continue;
+            }
+
+            Color4f color = colorFor(group);
+
+            for (RegionEntry entry : group.entries())
+            {
+                if (!entry.dimension().equals(dimension)
+                    || !ClientHighlightStore.isEntryHighlighted(group, entry))
                 {
-                    ctx.draw(mesh, false, true);
+                    continue;
                 }
-                finally
+
+                Box box = entry.box();
+
+                if (!isVisible(frustum, box))
                 {
-                    mesh.close();
+                    continue;
                 }
+
+                addBoxEdges(builder, box, cam, displayColor(group, entry, color));
+                any = true;
             }
         }
-        catch (Exception e)
+
+        return any;
+    }
+
+    /** Rare fallback when MaLiLib has no usable line pipeline registered. */
+    private static void renderFallback(Frustum frustum, String dimension)
+    {
+        for (RegionGroup group : ClientGroupStore.groups())
         {
-            if (!loggedOutlineError)
+            if (!ClientHighlightStore.isGroupHighlighted(group))
             {
-                loggedOutlineError = true;
-                MasaToolMod.LOGGER.warn("Failed to render occluded region outlines", e);
+                continue;
+            }
+
+            Color4f color = colorFor(group);
+
+            for (RegionEntry entry : group.entries())
+            {
+                if (!entry.dimension().equals(dimension)
+                    || !ClientHighlightStore.isEntryHighlighted(group, entry)
+                    || !isVisible(frustum, entry.box()))
+                {
+                    continue;
+                }
+
+                Color4f entryColor = displayColor(group, entry, color);
+                Box box = entry.box();
+                BlockPos pos1 = new BlockPos(box.minX(), box.minY(), box.minZ());
+                BlockPos pos2 = new BlockPos(box.maxX(), box.maxY(), box.maxZ());
+                RenderUtils.renderAreaOutline(pos1, pos2, LINE_WIDTH, entryColor, entryColor, entryColor);
             }
         }
+    }
+
+    private static boolean isVisible(Frustum frustum, Box box)
+    {
+        if (frustum == null)
+        {
+            return true;
+        }
+
+        return frustum.isVisible(new AABB(
+            box.minX(), box.minY(), box.minZ(),
+            box.maxX() + 1.0, box.maxY() + 1.0, box.maxZ() + 1.0));
+    }
+
+    private static Color4f displayColor(RegionGroup group, RegionEntry entry, Color4f color)
+    {
+        return group.enabled() && entry.enabled()
+            ? color
+            : new Color4f(0.55f, 0.55f, 0.55f, 1.0f);
+    }
+
+    /** Adds the 12 edges of a block-aligned box in camera-relative space. */
+    private static void addBoxEdges(BufferBuilder builder, Box box, Vec3 cam, Color4f color)
+    {
+        float minX = (float) (box.minX() - cam.x);
+        float minY = (float) (box.minY() - cam.y);
+        float minZ = (float) (box.minZ() - cam.z);
+        float maxX = (float) (box.maxX() - cam.x + 1.0);
+        float maxY = (float) (box.maxY() - cam.y + 1.0);
+        float maxZ = (float) (box.maxZ() - cam.z + 1.0);
+
+        // Edges along X
+        line(builder, minX, minY, minZ, maxX, minY, minZ, color);
+        line(builder, minX, maxY, minZ, maxX, maxY, minZ, color);
+        line(builder, minX, minY, maxZ, maxX, minY, maxZ, color);
+        line(builder, minX, maxY, maxZ, maxX, maxY, maxZ, color);
+
+        // Edges along Y
+        line(builder, minX, minY, minZ, minX, maxY, minZ, color);
+        line(builder, maxX, minY, minZ, maxX, maxY, minZ, color);
+        line(builder, minX, minY, maxZ, minX, maxY, maxZ, color);
+        line(builder, maxX, minY, maxZ, maxX, maxY, maxZ, color);
+
+        // Edges along Z
+        line(builder, minX, minY, minZ, minX, minY, maxZ, color);
+        line(builder, maxX, minY, minZ, maxX, minY, maxZ, color);
+        line(builder, minX, maxY, minZ, minX, maxY, maxZ, color);
+        line(builder, maxX, maxY, minZ, maxX, maxY, maxZ, color);
     }
 
     private static void line(BufferBuilder builder, float x1, float y1, float z1,
