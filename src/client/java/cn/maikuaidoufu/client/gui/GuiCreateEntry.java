@@ -136,7 +136,9 @@ public final class GuiCreateEntry extends GuiBase
     {
         if (!ClientGroupStore.canCreateEntry(group))
         {
-            addMessage(fi.dy.masa.malilib.gui.Message.MessageType.ERROR, "maikuaidoufu_masa_tool.message.no_permission");
+            addMessage(fi.dy.masa.malilib.gui.Message.MessageType.ERROR,
+                "maikuaidoufu_masa_tool.message.permission_required",
+                ClientGroupStore.requiredPermissionLevel());
             return;
         }
 

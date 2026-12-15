@@ -42,11 +42,13 @@ class UiLabelsTest
         assertEquals("共 %s 个区域", zh.get(NS + "status.region_count").getAsString());
         assertEquals("打开界面", zh.get(NS + "config.name.open_gui").getAsString());
         assertEquals("打开区域侦测器禁用", zh.get(NS + "config.name.open_regions").getAsString());
+        assertEquals("§c模组Doufu's Masa Tool所需的最低权限为%s", zh.get(NS + "message.permission_required").getAsString());
 
         for (String removed : new String[] {
             "button.switch", "button.highlight", "button.render_highlights",
             "button.back", "button.xray_render", "hover.xray_render", "title.hotkeys", "title.render",
             "button.rename", "button.save", "title.rename", "general.version",
+            "message.no_permission", "message.config_reloaded", "gui.no_view_permission",
             "tab.regions", "tab.hotkeys", "tab.general", "label.source", "title"
         })
         {

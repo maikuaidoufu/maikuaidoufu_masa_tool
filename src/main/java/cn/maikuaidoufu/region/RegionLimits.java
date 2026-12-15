@@ -4,9 +4,9 @@ import java.util.UUID;
 
 public final class RegionLimits
 {
-    // v6: group changes are sent as incremental upsert/remove payloads after
-    // the initial snapshot; snapshot requests are rate limited.
-    public static final int PROTOCOL_VERSION = 6;
+    // v7: single required permission level replaces the per-feature mask in
+    // the group list snapshot.
+    public static final int PROTOCOL_VERSION = 7;
 
     public static final int MAX_GROUPS = 256;
     public static final int MAX_ENTRIES_PER_GROUP = 256;

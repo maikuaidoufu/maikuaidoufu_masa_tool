@@ -1,96 +1,89 @@
-# maikuaidoufu_masa_tool
+# Doufu's Masa Tool
 
 [简体中文](#zh-cn) · [English](#en)
 
 ---
 
-> 本分支适用于 **Minecraft 26.2**；26.1.2 请使用 `main` 分支。
-> This branch targets **Minecraft 26.2**; use `main` for 26.1.2.
-
 <a id="zh-cn"></a>
 
 ## 简体中文
 
-Doufu's Masa Tool 是一个 Fabric 模组：**在指定区域内阻止观察者（侦测器）发出脉冲**。区域按「组 → 子区域」管理，数据保存在服务端；界面基于 MaLiLib，区域高亮由客户端渲染，也可以从 Litematica 的投影或选区导入区域。
+Doufu's Masa Tool 是作者 **B站：买块豆腐撞死算了** 为自己日常使用而制作的常用功能合集工具。目前仅包含 **区域观察者禁用** 这一项功能，将来可能继续增加功能；模组因此以作者命名，而不是以某一项功能命名。
 
-2.0.0 起项目只保留区域观察者禁用功能。地狱门日志、区块加载检测、原理图验证导出（techutils 集成）和客户端日志缓存均已移除。
+### 前置与安装
 
-### 使用
+- **客户端**：Fabric Loader、Fabric API、**MaLiLib（必需，界面依赖）**；Litematica 为**可选前置**，仅在导入区域时需要。
+- **服务端**：Fabric Loader、Fabric API。服务端不需要 MaLiLib 或 Litematica。
+- 本模组是双端模组：**客户端和服务端都必须安装本模组**，并使用同一分支对应的 jar。
 
-- 默认按 `C+F` 打开主菜单；页面左上角用「模组名 v版本号 主菜单 => 页面名」显示当前位置（主菜单只显示 `v2.0.0`，省略 `+26.2` 目标版本后缀），作者信息位于主菜单左下角。各级菜单都可用 `Esc` 返回上一层，不再提供返回按钮。
-- 打开「配置菜单」后，顶部横排的「渲染」「热键」标签用于切换分类；菜单会记住上次离开时选中的标签，下次打开或重启后直接回到该标签，初始默认是「渲染」。搜索框默认隐藏，点击放大镜才展开；右侧还可以点热键按钮并按下按键，用该热键作为搜索条件（未绑定时显示「无」）。在「热键」标签里可以修改「打开界面」的热键（默认 `C+F`），以及新增的「打开区域侦测器禁用」热键（默认不绑定，点一下后按想设置的按键即可），按下它会直接进入区域侦测器禁用分组列表。
-- 主菜单点击「区域侦测器禁用」进入分组列表：左上是灰色的「共 n 个分组」，右上是「从投影导入…」。创建分组后进入分组配置页，左上角同样显示灰色的「共 n 个区域」，右上角只保留「新建区域」按钮；两页的列表都紧贴顶部按钮下方。
-- 分组和子区域的开关只影响自身；只有同时启用的分组和子区域会生效。服务端判定并持久化，所有改动会同步给有权限的客户端。
-- 「配置菜单」的「渲染」标签里有「透视渲染」选项：关闭时区域框会被方块遮挡，开启后能穿墙看到。分组和子区域上可以用「线框：是/否」单独切换各自的线框显示。
-- 需要 Litematica 才能导入区域；不安装时其余功能仍可使用。
+### 分支与维护
 
-### 权限配置
+| 分支 | Minecraft | 模组版本 | 维护级别 | 协议 |
+|---|---|---|---|---|
+| `main` | 26.1.2 | `2.0.0+26.1.2` | **主要维护** | v7 |
+| `26.2` | 26.2 | `2.0.0+26.2` | 次要维护 | v7 |
+| `1.21.11` | 1.21.11 | `2.0.0+1.21.11` | 次要维护 | v7 |
 
-服务端权限放在 `config/maikuaidoufu_masa_tool-permissions.json`，首次启动时自动生成。**每一项默认都是 `OPS`。** 修改后执行 `/masatool reload`（或重启服务器）即可生效。
+- 除 `main`（26.1.2）是主要维护版本外，其余分支均为次要维护版本，更新可能滞后。
+- **不同协议版本互不兼容**；客户端与服务端的协议必须一致，两端必须一起更新。请勿混用不同分支或不同版本的 jar。
 
-```json
-// 区域功能权限配置：每一项控制一个区域操作所需的权限，默认全部 OPS。
-// 可选值：EVERYONE（所有人）/ MODERATOR / OPS / ADMIN / OWNER（对应命令权限 1~4 级，高档满足低档）/ NOBODY（禁用，连 OP 也不能用）。
-// OPS = 命令权限等级 2。修改后执行 /masatool reload 或重启服务器生效；手写注释在自动重写时会被保留。
-{
-  // 查看区域列表；设为 EVERYONE 可让所有玩家看到区域框
-  "viewRegions": "OPS",
-  // 创建新的区域组
-  "createGroup": "OPS",
-  // 向内置默认组添加子区域（默认组无 owner）
-  "addDefaultRegion": "OPS",
-  // 启用/禁用、重命名组
-  "editGroup": "OPS",
-  // 删除组（默认组不可删除）
-  "deleteGroup": "OPS",
-  // 清空组内所有子区域（默认组仍需本权限）
-  "clearGroup": "OPS",
-  // 向普通组添加子区域
-  "addRegion": "OPS",
-  // 启用/禁用、删除子区域
-  "editRegion": "OPS",
-  // 执行 /masatool reload 热重载本配置
-  "reloadConfig": "OPS",
-  // 允许玩家管理自己创建的组/子区域，即使没有对应权限（默认关）；默认组无 owner，清空仍需 clearGroup 权限
-  "ownerBypass": false
-}
-```
+### 默认快捷键
 
-可选值：
+默认按 **`C + F`** 打开模组主菜单；可在游戏内「配置菜单 → 热键」修改，也可编辑客户端配置文件。
 
-| 值 | 含义 |
-|---|---|
-| `EVERYONE` | 所有玩家 |
-| `MODERATOR` / `OPS` / `ADMIN` / `OWNER` | 对应 Minecraft 命令权限等级 1 / 2 / 3 / 4，高等级自动满足低等级要求 |
-| `NOBODY` | 对所有人禁用该操作，包括 OP |
+### 配置文件
 
-- 默认 `viewRegions: OPS` 意味着普通玩家拿到的是**空的区域列表，也看不到高亮框**。想让所有人都能看到就设为 `EVERYONE`。观察者抑制本身由服务端判定，不受影响。
-- 权限文件支持 `//` 行注释和 `/* ... */` 块注释；自动重写时会保留手写在对应键上方的注释。
-- 旧版本权限文件里的 `portalLog`、`chunkMonitor` 已不再使用，加载时会被自动移除。
-- 服务端会重新校验每一次操作，改客户端也绕不过去。协议当前为 **v6**（增量同步与快照限流），与旧版本客户端或服务端不兼容，两端必须一起更新。
-- 服务端数量限额仍在 `config/maikuaidoufu_masa_tool-server.json`（分组数、每组子区域数、总子区域数）。
+#### 服务端：`config/maikuaidoufu_masa_tool-server.json`
+
+首次启动自动生成；修改后重启服务端生效。
+
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `requiredPermissionLevel` | `4` | 使用全部模组功能所需的最低原版权限等级，可选 `0`–`4`。`0` 所有人；`1` MODERATOR；`2` GAMEMASTER；`3` ADMIN；`4` OWNER（原版 `/op` 默认等级）。高等级满足低等级 |
+| `maxGroups` | `256` | 最大分组数量，范围 `1`–`256` |
+| `maxEntriesPerGroup` | `256` | 单个分组内最大子区域数量，范围 `1`–`256` |
+| `maxTotalEntries` | `8192` | 所有分组内最大子区域总数，范围 `1`–`8192` |
+
+权限不足的玩家无法查看或管理区域；按下打开界面的快捷键时不会进入菜单，而是在聊天框提示红字 `模组Doufu's Masa Tool所需的最低权限为n`（`n` 为当前配置值）。
+
+#### 客户端：`config/maikuaidoufu_masa_tool.json`
+
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `generic.xrayHighlights` | `false` | 透视渲染：关闭时区域线框被方块遮挡，开启后穿墙显示 |
+| `generic.configMenuTab` | `0` | 配置菜单上次停留的标签：`0` 渲染，`1` 热键 |
+| `hotkeys.openGui.keys` | `C,F` | 打开主菜单的快捷键，`C,F` 即同时按 `C + F` |
+| `hotkeys.openRegions.keys` | 空 | 直接打开区域侦测器禁用分组列表的快捷键；空字符串表示未绑定 |
+
+#### 客户端：`config/maikuaidoufu_masa_tool-highlights.json`
+
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `groups` | `{}` | 按分组 UUID 保存该组线框是否显示，值为 `true` / `false`；列表里没有的分组默认显示 |
+| `entries` | `{}` | 按子区域 UUID 保存该子区域线框是否显示，值为 `true` / `false`；列表里没有的子区域默认显示 |
 
 ### 构建与测试
 
-需要 JDK 25。
+`main`（26.1.2）和 `26.2` 分支需要 JDK 25；`1.21.11` 分支使用 JDK 21 和官方 Mojang mappings。
 
 ```
-./gradlew build
+./gradlew clean build
 ./gradlew test
+./gradlew runClient
 ```
 
-产物在 `build/libs/`，`./gradlew runClient` 启动开发客户端。
+产物位于 `build/libs/`。`main` 当前包含 16 个 JUnit 测试。
 
 ### 许可
 
 MIT，见 [LICENSE](LICENSE)。
 
-`libs/` 里两个 jar 是第三方依赖，各有独立许可：
+第三方依赖及资源：
 
-- `malilib` 0.29.7 by masa — LGPLv3
-- `litematica` 0.28.9 by masa — LGPLv3
+- MaLiLib by masa — LGPLv3
+- Litematica by masa — LGPLv3（可选前置）
 
-主菜单「区域侦测器禁用」和「配置菜单」按钮左侧的图标取自 Litematica 的 `gui_widgets.png`（by masa，LGPLv3），仅截取了对应的两个 14×14 图标条。
+主菜单按钮的两枚图标为本模组原创绘制，适用项目 MIT 许可。
 
 ---
 
@@ -98,83 +91,79 @@ MIT，见 [LICENSE](LICENSE)。
 
 ## English
 
-Doufu's Masa Tool is a Fabric mod that **stops observers from pulsing inside chosen regions**. Regions are organised as groups and sub-regions and stored on the server. The interface runs on MaLiLib, highlights are rendered on the client, and regions can also be imported from Litematica placements or area selections.
+Doufu's Masa Tool is a collection of utilities that its author (**买块豆腐撞死算了 on Bilibili**) built for their own daily use. It currently contains only one feature — region-scoped observer suppression — and may gain more features later. That is why the mod is named after its author rather than after that single feature.
 
-Since 2.0.0 the project only keeps region-scoped observer suppression. The nether portal log, chunk load watcher, schematic verifier export (techutils integration) and client-side log cache have been removed.
+### Requirements and installation
 
-### Usage
+- **Client**: Fabric Loader, Fabric API and **MaLiLib (required for the GUI)**. Litematica is an **optional** prerequisite, needed only for importing regions.
+- **Server**: Fabric Loader and Fabric API. The server does not need MaLiLib or Litematica.
+- This is a two-sided mod: **both client and server must install it**, using the jar from the same branch.
 
-- Press `C+F` by default to open the main menu. The top-left title shows the breadcrumb "mod name vversion Main Menu => page name" (the main menu shows only `v2.0.0`, without the `+26.2` target suffix), and the author credit sits at the lower left. In every menu, `Esc` returns to the previous level; there are no Back buttons.
-- In "Config Menu", the "Rendering" and "Hotkeys" tabs sit in a row at the top and switch categories. The menu remembers the tab you last left it on and reopens there (also across restarts); it starts on "Rendering" until changed. The search box is hidden by default and opens when the magnifier is clicked; the button on its right captures a hotkey to use as a search parameter (showing "NONE" when unbound). Under "Hotkeys" you can change "Open GUI" (default `C+F`) and the new "Open Observer Suppression" hotkey (unbound by default; click it and press a key to assign one), which opens the group list directly.
-- Click "Observer Suppression" in the main menu to open the group list: the grey group count sits at the upper left and "Import from placement..." at the upper right. Inside a group's configuration page, the grey region count is at the upper left and only the "New Sub-region" button remains at the upper right; both lists sit right below the top buttons.
-- Group and sub-region switches only affect themselves; only a sub-region whose group is also enabled takes effect. The server decides and persists everything, and broadcasts changes to clients that are allowed to see them.
-- The X-ray rendering option lives under the "Rendering" tab of "Config Menu": with it off, region outlines are hidden behind blocks; with it on, they render through walls. Wireframes can also be toggled per group and per sub-region with "Wireframe: Yes/No".
-- Litematica is only needed for importing regions; everything else works without it.
+### Branches and maintenance
 
-### Permissions
+| Branch | Minecraft | Mod version | Maintenance | Protocol |
+|---|---|---|---|---|
+| `main` | 26.1.2 | `2.0.0+26.1.2` | **Primary** | v7 |
+| `26.2` | 26.2 | `2.0.0+26.2` | Secondary | v7 |
+| `1.21.11` | 1.21.11 | `2.0.0+1.21.11` | Secondary | v7 |
 
-Server-side permissions live in `config/maikuaidoufu_masa_tool-permissions.json`, created on the first server start. **Every entry defaults to `OPS`.** Edit the file, then run `/masatool reload` (or restart the server) to apply the changes.
+- `main` (26.1.2) is the primary maintained version; the other branches are secondary and may lag behind.
+- **Different protocol versions are incompatible.** Client and server must use the same protocol and be updated together. Do not mix jars from different branches or versions.
 
-```json
-// 区域功能权限配置：每一项控制一个区域操作所需的权限，默认全部 OPS。
-// 可选值：EVERYONE（所有人）/ MODERATOR / OPS / ADMIN / OWNER（对应命令权限 1~4 级，高档满足低档）/ NOBODY（禁用，连 OP 也不能用）。
-// OPS = 命令权限等级 2。修改后执行 /masatool reload 或重启服务器生效；手写注释在自动重写时会被保留。
-{
-  // 查看区域列表；设为 EVERYONE 可让所有玩家看到区域框
-  "viewRegions": "OPS",
-  // 创建新的区域组
-  "createGroup": "OPS",
-  // 向内置默认组添加子区域（默认组无 owner）
-  "addDefaultRegion": "OPS",
-  // 启用/禁用、重命名组
-  "editGroup": "OPS",
-  // 删除组（默认组不可删除）
-  "deleteGroup": "OPS",
-  // 清空组内所有子区域（默认组仍需本权限）
-  "clearGroup": "OPS",
-  // 向普通组添加子区域
-  "addRegion": "OPS",
-  // 启用/禁用、删除子区域
-  "editRegion": "OPS",
-  // 执行 /masatool reload 热重载本配置
-  "reloadConfig": "OPS",
-  // 允许玩家管理自己创建的组/子区域，即使没有对应权限（默认关）；默认组无 owner，清空仍需 clearGroup 权限
-  "ownerBypass": false
-}
-```
+### Default hotkey
 
-Allowed values:
+Press **`C + F`** by default to open the mod's main menu. It can be changed in game under Config Menu → Hotkeys or by editing the client config file.
 
-| Value | Meaning |
-|---|---|
-| `EVERYONE` | any player |
-| `MODERATOR` / `OPS` / `ADMIN` / `OWNER` | Minecraft command permission levels 1 / 2 / 3 / 4; a higher level also satisfies a lower one |
-| `NOBODY` | operation disabled for everyone, including OPs |
+### Configuration files
 
-- With the default `viewRegions: OPS`, ordinary players get an **empty region list and no outlines**. Set it to `EVERYONE` if everyone should see the regions. Observer suppression itself is server-authoritative and still works.
-- The permissions file accepts `//` line comments and `/* ... */` block comments. Hand-written comments above a key survive automatic rewrites.
-- `portalLog` and `chunkMonitor` from older permissions files are no longer used and are removed when the file is loaded.
-- The server re-checks every action, so a modified client cannot bypass these rules. The protocol is now **v6** (incremental sync and rate-limited snapshot requests) and is incompatible with older clients or servers; update both together.
-- Server-side limits still live in `config/maikuaidoufu_masa_tool-server.json` (groups, sub-regions per group, total sub-regions).
+#### Server: `config/maikuaidoufu_masa_tool-server.json`
+
+Generated on first start. Restart the server after editing.
+
+| Option | Default | Purpose |
+|---|---|---|
+| `requiredPermissionLevel` | `4` | Minimum vanilla permission level required to use any mod feature, `0`–`4`: `0` everyone; `1` MODERATOR; `2` GAMEMASTER; `3` ADMIN; `4` OWNER (vanilla `/op` default). Higher levels satisfy lower ones |
+| `maxGroups` | `256` | Maximum number of groups, range `1`–`256` |
+| `maxEntriesPerGroup` | `256` | Maximum sub-regions per group, range `1`–`256` |
+| `maxTotalEntries` | `8192` | Maximum total sub-regions across all groups, range `1`–`8192` |
+
+Players below the required level cannot view or manage regions. Pressing an open-GUI hotkey does not open the menu; a red chat message is shown instead (on a Chinese client: `模组Doufu's Masa Tool所需的最低权限为n`, where `n` is the configured level).
+
+#### Client: `config/maikuaidoufu_masa_tool.json`
+
+| Option | Default | Purpose |
+|---|---|---|
+| `generic.xrayHighlights` | `false` | X-ray rendering: off occludes outlines behind blocks, on draws them through blocks |
+| `generic.configMenuTab` | `0` | Last config-menu tab: `0` Rendering, `1` Hotkeys |
+| `hotkeys.openGui.keys` | `C,F` | Hotkey for opening the main menu; `C,F` means holding `C + F` |
+| `hotkeys.openRegions.keys` | empty | Hotkey that opens the Observer Suppression group list directly; empty means unbound |
+
+#### Client: `config/maikuaidoufu_masa_tool-highlights.json`
+
+| Option | Default | Purpose |
+|---|---|---|
+| `groups` | `{}` | Per-group UUID -> `true` / `false`: whether to draw that group's wireframe; groups missing from the map are shown by default |
+| `entries` | `{}` | Per-sub-region UUID -> `true` / `false`: whether to draw that sub-region's wireframe; entries missing from the map are shown by default |
 
 ### Build and tests
 
-Requires JDK 25.
+`main` (26.1.2) and `26.2` require JDK 25; `1.21.11` uses JDK 21 with official Mojang mappings.
 
 ```
-./gradlew build
+./gradlew clean build
 ./gradlew test
+./gradlew runClient
 ```
 
-The jar lands in `build/libs/`. `./gradlew runClient` starts a development client.
+Artifacts are written to `build/libs/`. `main` currently has 16 JUnit tests.
 
 ### License
 
 MIT, see [LICENSE](LICENSE).
 
-The two jars in `libs/` are third-party dependencies with separate licenses:
+Third-party dependencies and assets:
 
-- `malilib` 0.29.7 by masa — LGPLv3
-- `litematica` 0.28.9 by masa — LGPLv3
+- MaLiLib by masa — LGPLv3
+- Litematica by masa — LGPLv3 (optional prerequisite)
 
-The icons on the left of the main menu's "Observer Suppression" and "Config Menu" buttons are taken from Litematica's `gui_widgets.png` (by masa, LGPLv3): only the two 14×14 three-state icon strips were cropped.
+The two main-menu button icons are original artwork created for this mod under the project's MIT license.

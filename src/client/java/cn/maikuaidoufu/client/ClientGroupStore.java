@@ -1,24 +1,23 @@
 package cn.maikuaidoufu.client;
 
 import cn.maikuaidoufu.net.GroupListPayload;
-import cn.maikuaidoufu.permissions.Feature;
 import cn.maikuaidoufu.region.RegionEntry;
 import cn.maikuaidoufu.region.RegionGroup;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 
 /**
- * Client mirror of the region list and the effective permission mask. These
- * checks only drive the GUI; the server re-validates every action.
+ * Client mirror of the region list and whether the server currently grants
+ * access. These checks only drive the GUI; the server re-validates every
+ * action.
  */
 public final class ClientGroupStore
 {
     private static volatile List<RegionGroup> groups = List.of();
     private static volatile boolean connected;
-    private static volatile int permissions;
+    private static volatile boolean allowed;
+    private static volatile int requiredPermissionLevel = 4;
     private static volatile int protocolVersion = -1;
 
     private ClientGroupStore()
@@ -28,7 +27,8 @@ public final class ClientGroupStore
     public static void apply(GroupListPayload payload)
     {
         protocolVersion = payload.protocolVersion();
-        permissions = payload.permissions();
+        allowed = payload.allowed();
+        requiredPermissionLevel = payload.requiredPermissionLevel();
         groups = payload.groups();
         connected = true;
     }
@@ -37,7 +37,8 @@ public final class ClientGroupStore
     {
         groups = List.of();
         connected = false;
-        permissions = 0;
+        allowed = false;
+        requiredPermissionLevel = 4;
         protocolVersion = -1;
     }
 
@@ -106,35 +107,21 @@ public final class ClientGroupStore
         return connected;
     }
 
+    /** Whether the server currently grants this player access to mod features. */
+    public static boolean isAllowed()
+    {
+        return connected && allowed;
+    }
+
+    /** The single minimum permission level configured on the server. */
+    public static int requiredPermissionLevel()
+    {
+        return requiredPermissionLevel;
+    }
+
     public static int protocolVersion()
     {
         return protocolVersion;
-    }
-
-    /** Whether the server currently grants this player the given feature. */
-    public static boolean allows(Feature feature)
-    {
-        return connected && feature != null && (permissions & feature.bit()) != 0;
-    }
-
-    public static boolean ownerBypass()
-    {
-        return connected && (permissions & Feature.OWNER_BYPASS_BIT) != 0;
-    }
-
-    public static boolean canCreate()
-    {
-        return allows(Feature.CREATE_GROUP);
-    }
-
-    public static boolean canEditAll()
-    {
-        return allows(Feature.EDIT_GROUP);
-    }
-
-    public static boolean allowOwnerEdit()
-    {
-        return ownerBypass();
     }
 
     public static List<RegionGroup> groups()
@@ -155,93 +142,33 @@ public final class ClientGroupStore
         return null;
     }
 
+    public static boolean canCreate()
+    {
+        return isAllowed();
+    }
+
     public static boolean canEditGroup(RegionGroup group)
     {
-        if (!connected || group == null)
-        {
-            return false;
-        }
-
-        return allows(Feature.EDIT_GROUP) || ownsGroup(group);
+        return isAllowed() && group != null;
     }
 
     public static boolean canCreateEntry(RegionGroup group)
     {
-        if (group == null)
-        {
-            return false;
-        }
-
-        if (group.defaultGroup())
-        {
-            return allows(Feature.ADD_DEFAULT_REGION);
-        }
-
-        return allows(Feature.ADD_REGION) || ownsGroup(group);
+        return isAllowed() && group != null;
     }
 
     public static boolean canEditEntry(RegionGroup group, RegionEntry entry)
     {
-        if (!connected || group == null || entry == null)
-        {
-            return false;
-        }
-
-        if (allows(Feature.EDIT_REGION))
-        {
-            return true;
-        }
-
-        if (!ownerBypass())
-        {
-            return false;
-        }
-
-        UUID playerId = playerId();
-
-        if (entry.owner() != null && entry.owner().equals(playerId))
-        {
-            return true;
-        }
-
-        return ownsGroup(group);
+        return isAllowed() && group != null && entry != null;
     }
 
     public static boolean canDeleteGroup(RegionGroup group)
     {
-        return group != null && !group.defaultGroup()
-            && (allows(Feature.DELETE_GROUP) || ownsGroup(group));
+        return isAllowed() && group != null && !group.defaultGroup();
     }
 
     public static boolean canClearGroup(RegionGroup group)
     {
-        if (group == null)
-        {
-            return false;
-        }
-
-        if (group.defaultGroup())
-        {
-            return allows(Feature.CLEAR_GROUP);
-        }
-
-        return allows(Feature.CLEAR_GROUP) || ownsGroup(group);
-    }
-
-    private static boolean ownsGroup(RegionGroup group)
-    {
-        if (!ownerBypass() || group.defaultGroup() || group.owner() == null)
-        {
-            return false;
-        }
-
-        UUID playerId = playerId();
-        return playerId != null && group.owner().equals(playerId);
-    }
-
-    public static UUID playerId()
-    {
-        LocalPlayer player = Minecraft.getInstance().player;
-        return player == null ? null : player.getUUID();
+        return isAllowed() && group != null;
     }
 }

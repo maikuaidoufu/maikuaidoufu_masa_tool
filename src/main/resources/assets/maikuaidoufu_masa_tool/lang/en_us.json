@@ -48,7 +48,6 @@
   "maikuaidoufu_masa_tool.dimension.nether": "Nether",
   "maikuaidoufu_masa_tool.dimension.end": "End",
   "maikuaidoufu_masa_tool.config.name.open_gui": "Open GUI",
-  "maikuaidoufu_masa_tool.message.no_permission": "§cYou do not have permission to do that.",
   "maikuaidoufu_masa_tool.message.invalid_region": "§cInvalid region coordinates or name.",
   "maikuaidoufu_masa_tool.message.invalid_name": "§cThe name cannot be empty.",
   "maikuaidoufu_masa_tool.message.entry_limit": "§cToo many sub-regions.",
@@ -63,8 +62,6 @@
   "maikuaidoufu_masa_tool.message.protocol_mismatch": "§cClient/server protocol mismatch for Doufu's Masa Tool.",
   "maikuaidoufu_masa_tool.config.name.xray_render": "X-ray render",
   "maikuaidoufu_masa_tool.config.comment.xray_render": "When enabled, region outlines render through blocks; when disabled, blocks occlude them",
-  "maikuaidoufu_masa_tool.message.config_reloaded": "§aPermissions config reloaded.",
-  "maikuaidoufu_masa_tool.gui.no_view_permission": "You do not have permission to view the region list on this server.",
   "maikuaidoufu_masa_tool.title.regions": "Observer Suppression",
   "maikuaidoufu_masa_tool.title.main_menu": "Doufu's Masa Tool v%s Main Menu",
   "maikuaidoufu_masa_tool.main_menu.regions": "Observer Suppression",
@@ -77,5 +74,6 @@
   "maikuaidoufu_masa_tool.label.yes": "§aYes§r",
   "maikuaidoufu_masa_tool.label.no": "§cNo§r",
   "maikuaidoufu_masa_tool.status.region_count": "%s region(s)",
-  "maikuaidoufu_masa_tool.config.name.open_regions": "Open Observer Suppression"
+  "maikuaidoufu_masa_tool.config.name.open_regions": "Open Observer Suppression",
+  "maikuaidoufu_masa_tool.message.permission_required": "§cDoufu's Masa Tool requires a minimum permission level of %s"
 }

@@ -1,7 +1,6 @@
 package cn.maikuaidoufu.net;
 
 import cn.maikuaidoufu.MasaToolMod;
-import cn.maikuaidoufu.permissions.Feature;
 import cn.maikuaidoufu.region.RegionGroup;
 import cn.maikuaidoufu.region.RegionLimits;
 import io.netty.handler.codec.DecoderException;
@@ -13,12 +12,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * The complete group list sent to one client, together with a bit mask of that
- * player's effective {@link Feature} permissions (see FeaturePermissions#mask).
+ * The complete group list sent to one client, together with that player's
+ * access state and the single configured minimum permission level.
  */
 public record GroupListPayload(
     int protocolVersion,
-    int permissions,
+    boolean allowed,
+    int requiredPermissionLevel,
     List<RegionGroup> groups
 ) implements CustomPacketPayload
 {
@@ -36,7 +36,8 @@ public record GroupListPayload(
     private static void write(FriendlyByteBuf buf, GroupListPayload payload)
     {
         buf.writeVarInt(payload.protocolVersion);
-        buf.writeVarInt(payload.permissions);
+        buf.writeBoolean(payload.allowed);
+        buf.writeVarInt(payload.requiredPermissionLevel);
         buf.writeVarInt(payload.groups.size());
 
         for (RegionGroup group : payload.groups)
@@ -48,7 +49,14 @@ public record GroupListPayload(
     private static GroupListPayload read(FriendlyByteBuf buf)
     {
         int protocol = buf.readVarInt();
-        int permissions = buf.readVarInt();
+        boolean allowed = buf.readBoolean();
+        int requiredPermissionLevel = buf.readVarInt();
+
+        if (requiredPermissionLevel < 0 || requiredPermissionLevel > 4)
+        {
+            throw new DecoderException("Invalid required permission level: " + requiredPermissionLevel);
+        }
+
         int count = buf.readVarInt();
 
         if (count < 0 || count > RegionLimits.MAX_GROUPS)
@@ -63,7 +71,7 @@ public record GroupListPayload(
             groups.add(RegionCodec.readGroup(buf));
         }
 
-        return new GroupListPayload(protocol, permissions, groups);
+        return new GroupListPayload(protocol, allowed, requiredPermissionLevel, groups);
     }
 
     @Override

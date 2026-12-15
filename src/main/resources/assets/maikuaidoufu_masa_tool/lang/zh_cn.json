@@ -48,7 +48,6 @@
   "maikuaidoufu_masa_tool.dimension.nether": "下界",
   "maikuaidoufu_masa_tool.dimension.end": "末地",
   "maikuaidoufu_masa_tool.config.name.open_gui": "打开界面",
-  "maikuaidoufu_masa_tool.message.no_permission": "§c你没有权限执行这个操作。",
   "maikuaidoufu_masa_tool.message.invalid_region": "§c区域坐标或名称无效。",
   "maikuaidoufu_masa_tool.message.invalid_name": "§c名称不能为空。",
   "maikuaidoufu_masa_tool.message.entry_limit": "§c子区域数量超过限制。",
@@ -63,8 +62,6 @@
   "maikuaidoufu_masa_tool.message.protocol_mismatch": "§c客户端与服务端的 Doufu's Masa Tool 版本不匹配。",
   "maikuaidoufu_masa_tool.config.name.xray_render": "透视渲染",
   "maikuaidoufu_masa_tool.config.comment.xray_render": "开启后区域框穿透方块显示；关闭时会被方块遮挡",
-  "maikuaidoufu_masa_tool.message.config_reloaded": "§a权限配置已重新加载。",
-  "maikuaidoufu_masa_tool.gui.no_view_permission": "你没有权限查看此服务器的区域列表。",
   "maikuaidoufu_masa_tool.title.regions": "区域侦测器禁用",
   "maikuaidoufu_masa_tool.title.main_menu": "Doufu's Masa Tool v%s 主菜单",
   "maikuaidoufu_masa_tool.main_menu.regions": "区域侦测器禁用",
@@ -77,5 +74,6 @@
   "maikuaidoufu_masa_tool.label.yes": "§a是§r",
   "maikuaidoufu_masa_tool.label.no": "§c否§r",
   "maikuaidoufu_masa_tool.status.region_count": "共 %s 个区域",
-  "maikuaidoufu_masa_tool.config.name.open_regions": "打开区域侦测器禁用"
+  "maikuaidoufu_masa_tool.config.name.open_regions": "打开区域侦测器禁用",
+  "maikuaidoufu_masa_tool.message.permission_required": "§c模组Doufu's Masa Tool所需的最低权限为%s"
 }
