@@ -76,14 +76,14 @@ Doufu's Masa Tool 是作者 **B站：买块豆腐撞死算了** 为自己日常�
 
 ### 许可
 
-MIT，见 [LICENSE](LICENSE)。
+GPL-3.0-or-later，见 [LICENSE](LICENSE)。
 
 第三方依赖及资源：
 
 - MaLiLib by masa — LGPLv3
 - Litematica by masa — LGPLv3（可选前置）
 
-主菜单按钮的两枚图标为本模组原创绘制，适用项目 MIT 许可。
+主菜单按钮的两枚图标为本模组原创绘制，适用项目 GPL-3.0-or-later 许可。
 
 ---
 
@@ -159,11 +159,11 @@ Artifacts are written to `build/libs/`. `main` currently has 16 JUnit tests.
 
 ### License
 
-MIT, see [LICENSE](LICENSE).
+GPL-3.0-or-later, see [LICENSE](LICENSE).
 
 Third-party dependencies and assets:
 
 - MaLiLib by masa — LGPLv3
 - Litematica by masa — LGPLv3 (optional prerequisite)
 
-The two main-menu button icons are original artwork created for this mod under the project's MIT license.
+The two main-menu button icons are original artwork created for this mod under the project's GPL-3.0-or-later license.
