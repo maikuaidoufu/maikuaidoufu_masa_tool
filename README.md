@@ -64,7 +64,7 @@ Doufu's Masa Tool 是作者 **B站：买块豆腐撞死算了** 为自己日常�
 
 ### 构建与测试
 
-`main` 需要 JDK 25；`1.21.11` 使用 JDK 21 和官方 Mojang mappings。
+`main`（26.1.2）和 `26.2` 分支需要 JDK 25；`1.21.11` 分支使用 JDK 21 和官方 Mojang mappings。
 
 ```
 ./gradlew clean build
@@ -146,7 +146,7 @@ Players below the required level cannot view or manage regions. Pressing an open
 
 ### Build and tests
 
-`main` requires JDK 25; `1.21.11` uses JDK 21 with official Mojang mappings.
+`main` (26.1.2) and `26.2` require JDK 25; `1.21.11` uses JDK 21 with official Mojang mappings.
 
 ```
 ./gradlew clean build
