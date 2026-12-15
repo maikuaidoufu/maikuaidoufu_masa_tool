@@ -76,11 +76,6 @@ public final class ClientHighlightStore
 
     public static boolean isGroupHighlighted(RegionGroup group)
     {
-        if (!Configs.RENDER_HIGHLIGHTS.getBooleanValue())
-        {
-            return false;
-        }
-
         return GROUP_OVERRIDES.getOrDefault(group.id(), true);
     }
 

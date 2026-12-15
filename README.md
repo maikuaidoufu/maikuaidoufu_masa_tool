@@ -17,10 +17,11 @@ Doufu's Masa Tool 是一个 Fabric 模组：**在指定区域内阻止观察者�
 
 ### 使用
 
-- 默认按 `C+F` 打开界面，可在「热键」页签修改。
-- 在「区域侦测器禁用」页签创建分组，再在分组里新建子区域（维度 + 坐标框），或用「从投影导入…」从 Litematica 导入。
+- 默认按 `C+F` 打开主菜单；页面左上角用「模组名 v版本号 主菜单 => 页面名」显示当前位置（主菜单只显示 `v2.0.0`，省略 `+26.1.2` 目标版本后缀），作者信息位于主菜单左下角。各级菜单都可用 `Esc` 返回上一层，不再提供返回按钮。
+- 打开「配置菜单」后，顶部横排的「渲染」「热键」标签用于切换分类；菜单会记住上次离开时选中的标签，下次打开或重启后直接回到该标签，初始默认是「渲染」。搜索框默认隐藏，点击放大镜才展开；右侧还可以点热键按钮并按下按键，用该热键作为搜索条件（未绑定时显示「无」）。在「热键」标签里可以修改「打开界面」的热键（默认 `C+F`），以及新增的「打开区域侦测器禁用」热键（默认不绑定，点一下后按想设置的按键即可），按下它会直接进入区域侦测器禁用分组列表。
+- 主菜单点击「区域侦测器禁用」进入分组列表：左上是灰色的「共 n 个分组」，右上是「从投影导入…」。创建分组后进入分组配置页，左上角同样显示灰色的「共 n 个区域」，右上角只保留「新建区域」按钮；两页的列表都紧贴顶部按钮下方。
 - 分组和子区域的开关只影响自身；只有同时启用的分组和子区域会生效。服务端判定并持久化，所有改动会同步给有权限的客户端。
-- 通用页有「透视渲染」开关：关闭时区域框会被方块遮挡，开启后能穿墙看到。区域列表和详情里也可以单独切换高亮。
+- 「配置菜单」的「渲染」标签里有「透视渲染」选项：关闭时区域框会被方块遮挡，开启后能穿墙看到。分组和子区域上可以用「线框：是/否」单独切换各自的线框显示。
 - 需要 Litematica 才能导入区域；不安装时其余功能仍可使用。
 
 ### 权限配置
@@ -66,15 +67,16 @@ Doufu's Masa Tool 是一个 Fabric 模组：**在指定区域内阻止观察者�
 - 默认 `viewRegions: OPS` 意味着普通玩家拿到的是**空的区域列表，也看不到高亮框**。想让所有人都能看到就设为 `EVERYONE`。观察者抑制本身由服务端判定，不受影响。
 - 权限文件支持 `//` 行注释和 `/* ... */` 块注释；自动重写时会保留手写在对应键上方的注释。
 - 旧版本权限文件里的 `portalLog`、`chunkMonitor` 已不再使用，加载时会被自动移除。
-- 服务端会重新校验每一次操作，改客户端也绕不过去。协议当前为 **v5**，与 1.1.0（v4）及更早版本不兼容，客户端与服务端必须一起更新。
+- 服务端会重新校验每一次操作，改客户端也绕不过去。协议当前为 **v6**（增量同步与快照限流），与旧版本客户端或服务端不兼容，两端必须一起更新。
 - 服务端数量限额仍在 `config/maikuaidoufu_masa_tool-server.json`（分组数、每组子区域数、总子区域数）。
 
-### 构建
+### 构建与测试
 
 需要 JDK 21。
 
 ```
 ./gradlew build
+./gradlew test
 ```
 
 产物在 `build/libs/`，`./gradlew runClient` 启动开发客户端。
@@ -88,6 +90,8 @@ MIT，见 [LICENSE](LICENSE)。
 - `malilib` 0.27.20 by masa — LGPLv3
 - `litematica` 0.26.16 by masa — LGPLv3
 
+主菜单「区域侦测器禁用」和「配置菜单」按钮左侧的图标取自 Litematica 的 `gui_widgets.png`（by masa，LGPLv3），仅截取了对应的两个 14×14 图标条。
+
 ---
 
 <a id="en"></a>
@@ -100,10 +104,11 @@ Since 2.0.0 the project only keeps region-scoped observer suppression. The nethe
 
 ### Usage
 
-- Press `C+F` by default to open the GUI; the key can be changed in the Hotkeys tab.
-- Create a group in the Observer Suppression tab, then add sub-regions (dimension + coordinate box) to it, or use "Import from placement..." to import from Litematica.
+- Press `C+F` by default to open the main menu. The top-left title shows the breadcrumb "mod name vversion Main Menu => page name" (the main menu shows only `v2.0.0`, without the `+26.1.2` target suffix), and the author credit sits at the lower left. In every menu, `Esc` returns to the previous level; there are no Back buttons.
+- In "Config Menu", the "Rendering" and "Hotkeys" tabs sit in a row at the top and switch categories. The menu remembers the tab you last left it on and reopens there (also across restarts); it starts on "Rendering" until changed. The search box is hidden by default and opens when the magnifier is clicked; the button on its right captures a hotkey to use as a search parameter (showing "NONE" when unbound). Under "Hotkeys" you can change "Open GUI" (default `C+F`) and the new "Open Observer Suppression" hotkey (unbound by default; click it and press a key to assign one), which opens the group list directly.
+- Click "Observer Suppression" in the main menu to open the group list: the grey group count sits at the upper left and "Import from placement..." at the upper right. Inside a group's configuration page, the grey region count is at the upper left and only the "New Sub-region" button remains at the upper right; both lists sit right below the top buttons.
 - Group and sub-region switches only affect themselves; only a sub-region whose group is also enabled takes effect. The server decides and persists everything, and broadcasts changes to clients that are allowed to see them.
-- The General tab has an X-ray rendering switch: with it off, region outlines are hidden behind blocks; with it on, they render through walls. Highlights can also be toggled per group and per sub-region.
+- The X-ray rendering option lives under the "Rendering" tab of "Config Menu": with it off, region outlines are hidden behind blocks; with it on, they render through walls. Wireframes can also be toggled per group and per sub-region with "Wireframe: Yes/No".
 - Litematica is only needed for importing regions; everything else works without it.
 
 ### Permissions
@@ -149,15 +154,16 @@ Allowed values:
 - With the default `viewRegions: OPS`, ordinary players get an **empty region list and no outlines**. Set it to `EVERYONE` if everyone should see the regions. Observer suppression itself is server-authoritative and still works.
 - The permissions file accepts `//` line comments and `/* ... */` block comments. Hand-written comments above a key survive automatic rewrites.
 - `portalLog` and `chunkMonitor` from older permissions files are no longer used and are removed when the file is loaded.
-- The server re-checks every action, so a modified client cannot bypass these rules. The protocol is now **v5** and is incompatible with 1.1.0 (v4) and older versions; update client and server together.
+- The server re-checks every action, so a modified client cannot bypass these rules. The protocol is now **v6** (incremental sync and rate-limited snapshot requests) and is incompatible with older clients or servers; update both together.
 - Server-side limits still live in `config/maikuaidoufu_masa_tool-server.json` (groups, sub-regions per group, total sub-regions).
 
-### Build
+### Build and tests
 
 Requires JDK 21.
 
 ```
 ./gradlew build
+./gradlew test
 ```
 
 The jar lands in `build/libs/`. `./gradlew runClient` starts a development client.
@@ -170,3 +176,5 @@ The two jars in `libs/` are third-party dependencies with separate licenses:
 
 - `malilib` 0.27.20 by masa — LGPLv3
 - `litematica` 0.26.16 by masa — LGPLv3
+
+The icons on the left of the main menu's "Observer Suppression" and "Config Menu" buttons are taken from Litematica's `gui_widgets.png` (by masa, LGPLv3): only the two 14×14 three-state icon strips were cropped.

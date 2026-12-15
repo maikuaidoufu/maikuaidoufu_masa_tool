@@ -41,10 +41,8 @@ public final class PermissionCommands
         FeaturePermissions.load();
         MinecraftServer server = source.getServer();
 
-        for (ServerPlayer online : server.getPlayerList().getPlayers())
-        {
-            RegionNetworking.sendSnapshot(online);
-        }
+        // Permissions and visibility may have changed: push a full snapshot.
+        RegionNetworking.broadcast(server);
 
         source.sendSuccess(() ->
             Component.translatable("maikuaidoufu_masa_tool.message.config_reloaded"), false);

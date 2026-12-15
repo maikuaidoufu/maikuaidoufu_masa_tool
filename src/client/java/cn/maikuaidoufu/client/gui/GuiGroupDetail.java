@@ -1,19 +1,15 @@
 package cn.maikuaidoufu.client.gui;
 
-import cn.maikuaidoufu.client.ClientActions;
 import cn.maikuaidoufu.client.ClientGroupStore;
-import cn.maikuaidoufu.client.ClientHighlightStore;
 import cn.maikuaidoufu.client.GroupStoreListener;
 import cn.maikuaidoufu.region.RegionEntry;
 import cn.maikuaidoufu.region.RegionGroup;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
-import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -21,18 +17,21 @@ public final class GuiGroupDetail
     extends GuiListBase<RegionEntry, WidgetEntry, WidgetEntryList>
     implements ISelectionListener<RegionEntry>, GroupStoreListener
 {
+    private static final int LIST_Y = 50;
+    private static final int BOTTOM_MARGIN = 24;
+
     private final UUID groupId;
     private final Screen parent;
 
     public GuiGroupDetail(UUID groupId, Screen parent)
     {
-        super(12, 64);
+        super(12, LIST_Y);
         this.groupId = groupId;
         this.parent = parent;
         setParent(parent);
         RegionGroup group = ClientGroupStore.group(groupId);
         setTitle(group == null
-            ? StringUtils.translate("maikuaidoufu_masa_tool.title")
+            ? StringUtils.translate("maikuaidoufu_masa_tool.title.regions")
             : group.defaultGroup()
                 ? StringUtils.translate("maikuaidoufu_masa_tool.group.default")
                 : group.name());
@@ -57,7 +56,7 @@ public final class GuiGroupDetail
     @Override
     protected int getBrowserHeight()
     {
-        return getScreenHeight() - 88;
+        return getScreenHeight() - LIST_Y - BOTTOM_MARGIN;
     }
 
     @Override
@@ -67,7 +66,7 @@ public final class GuiGroupDetail
 
         if (group == null)
         {
-            GuiBase.openGui(new GuiGroupList());
+            GuiBase.openGui(new GuiGroupList(this.parentForGroupList()));
             return;
         }
 
@@ -78,7 +77,7 @@ public final class GuiGroupDetail
             ? StringUtils.translate("maikuaidoufu_masa_tool.group.default")
             : group.name());
         createHeader(group);
-        setListPosition(12, 64);
+        setListPosition(12, LIST_Y);
         reCreateListWidget();
         getListWidget().refreshEntries();
     }
@@ -86,54 +85,9 @@ public final class GuiGroupDetail
     private void createHeader(RegionGroup group)
     {
         int y = 26;
-        int x = 12;
-
-        ButtonGeneric back = new ButtonGeneric(x, y, -1, 20,
-            StringUtils.translate("maikuaidoufu_masa_tool.button.back"));
-        back.setX(x);
-        addButton(back, (button, mouseButton) -> closeToParent());
-        x = back.getX() + back.getWidth() + 4;
-
-        if (!group.defaultGroup() && ClientGroupStore.canEditGroup(group))
-        {
-            ButtonGeneric rename = new ButtonGeneric(x, y, -1, 20,
-                StringUtils.translate("maikuaidoufu_masa_tool.button.rename"));
-            rename.setX(x);
-            addButton(rename, (button, mouseButton) ->
-                GuiBase.openGui(new GuiRenameGroup(group.id(), this)));
-            x = rename.getX() + rename.getWidth() + 4;
-        }
-
-        boolean canMaster = ClientGroupStore.canEditGroup(group);
-        ButtonOnOff master = new HintOnOff(x, y, -1, false,
-            "maikuaidoufu_masa_tool.button.switch", group.enabled());
-        master.setEnabled(canMaster);
-        GuiHints.set(master, canMaster ? "" : StringUtils.translate("maikuaidoufu_masa_tool.hover.no_permission"));
-        addButton(master, (button, mouseButton) ->
-            ClientActions.setGroupEnabled(group.id(), !group.enabled()));
-        x = master.getX() + master.getWidth() + 4;
-
-        ButtonOnOff highlight = new ButtonOnOff(x, y, -1, false,
-            "maikuaidoufu_masa_tool.button.highlight", ClientHighlightStore.groupOverride(group.id()));
-        addButton(highlight, (button, mouseButton) ->
-        {
-            ClientHighlightStore.toggleGroup(group.id());
-            initGui();
-        });
-
-        int right = getScreenWidth() - 10;
-
-        boolean clear = group.defaultGroup();
-        boolean canDelete = clear ? ClientGroupStore.canClearGroup(group) : ClientGroupStore.canDeleteGroup(group);
-        ButtonGeneric delete = new HintButton(right, y, -1, 20,
-            StringUtils.translate(clear ? "maikuaidoufu_masa_tool.button.clear" : "maikuaidoufu_masa_tool.button.delete"));
-        delete.setX(right - delete.getWidth());
-        delete.setEnabled(canDelete);
-        GuiHints.set(delete, canDelete ? "" : StringUtils.translate("maikuaidoufu_masa_tool.hover.no_permission"));
-        addButton(delete, (button, mouseButton) -> confirmDelete(group));
-        right = delete.getX() - 3;
 
         boolean canAdd = ClientGroupStore.canCreateEntry(group);
+        int right = getScreenWidth() - 10;
         ButtonGeneric add = new HintButton(right, y, -1, 20,
             StringUtils.translate("maikuaidoufu_masa_tool.button.create_entry"));
         add.setX(right - add.getWidth());
@@ -141,28 +95,6 @@ public final class GuiGroupDetail
         GuiHints.set(add, canAdd ? "" : StringUtils.translate("maikuaidoufu_masa_tool.hover.no_permission"));
         addButton(add, (button, mouseButton) ->
             GuiBase.openGui(new GuiCreateEntry(group.id(), this)));
-    }
-
-    private void confirmDelete(RegionGroup group)
-    {
-        String title = StringUtils.translate(group.defaultGroup()
-            ? "maikuaidoufu_masa_tool.confirm.clear_title"
-            : "maikuaidoufu_masa_tool.confirm.delete_title");
-        String message = StringUtils.translate(group.defaultGroup()
-            ? "maikuaidoufu_masa_tool.confirm.clear_message"
-            : "maikuaidoufu_masa_tool.confirm.delete_message", group.name(), group.entries().size());
-
-        GuiBase.openGui(new GuiConfirm(title, List.of(message), () ->
-        {
-            if (group.defaultGroup())
-            {
-                ClientActions.clearGroup(group.id());
-            }
-            else
-            {
-                ClientActions.deleteGroup(group.id());
-            }
-        }, this));
     }
 
     @Override
@@ -190,10 +122,9 @@ public final class GuiGroupDetail
 
         if (group != null)
         {
-            String source = group.defaultGroup()
-                ? StringUtils.translate("maikuaidoufu_masa_tool.source.manual")
-                : StringUtils.translate("maikuaidoufu_masa_tool.label.source", group.source());
-            drawString(ctx, source, 12, 50, 0xFF999999);
+            String status = StringUtils.translate(
+                "maikuaidoufu_masa_tool.status.region_count", group.entries().size());
+            drawString(ctx, status, 12, 32, 0xFFAAAAAA);
         }
     }
 
@@ -202,7 +133,7 @@ public final class GuiGroupDetail
     {
         if (group() == null)
         {
-            GuiBase.openGui(new GuiGroupList());
+            GuiBase.openGui(new GuiGroupList(this.parentForGroupList()));
         }
         else
         {
@@ -210,15 +141,9 @@ public final class GuiGroupDetail
         }
     }
 
-    private void closeToParent()
+    private Screen parentForGroupList()
     {
-        if (this.parent != null)
-        {
-            this.mc.setScreen(this.parent);
-        }
-        else
-        {
-            this.onClose();
-        }
+        return this.parent instanceof GuiBase parentGui ? parentGui.getParent() : null;
     }
+
 }

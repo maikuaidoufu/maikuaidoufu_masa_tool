@@ -2,6 +2,8 @@ package cn.maikuaidoufu.client;
 
 import cn.maikuaidoufu.MasaToolMod;
 import cn.maikuaidoufu.net.GroupListPayload;
+import cn.maikuaidoufu.net.GroupRemovePayload;
+import cn.maikuaidoufu.net.GroupUpsertPayload;
 import fi.dy.masa.malilib.event.RenderEventHandler;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -26,6 +28,24 @@ public final class MasaToolClientImpl
 
         ClientPlayNetworking.registerGlobalReceiver(GroupListPayload.TYPE, (payload, context) ->
             context.client().execute(() -> handleSnapshot(context.client(), payload))
+        );
+        ClientPlayNetworking.registerGlobalReceiver(GroupUpsertPayload.TYPE, (payload, context) ->
+            context.client().execute(() ->
+            {
+                if (ClientGroupStore.upsertGroup(payload.group()))
+                {
+                    notifyScreen(context.client());
+                }
+            })
+        );
+        ClientPlayNetworking.registerGlobalReceiver(GroupRemovePayload.TYPE, (payload, context) ->
+            context.client().execute(() ->
+            {
+                if (ClientGroupStore.removeGroup(payload.groupId()))
+                {
+                    notifyScreen(context.client());
+                }
+            })
         );
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
@@ -91,7 +111,11 @@ public final class MasaToolClientImpl
 
         ClientGroupStore.apply(payload);
         retriesLeft = 0;
+        notifyScreen(mc);
+    }
 
+    private static void notifyScreen(Minecraft mc)
+    {
         if (mc.screen instanceof GroupStoreListener listener)
         {
             listener.onGroupsChanged();

@@ -2,7 +2,6 @@ package cn.maikuaidoufu.client.gui;
 
 import cn.maikuaidoufu.client.ClientActions;
 import cn.maikuaidoufu.client.ClientGroupStore;
-import cn.maikuaidoufu.client.Configs;
 import cn.maikuaidoufu.client.GroupStoreListener;
 import cn.maikuaidoufu.client.compat.LitematicaSupport;
 import cn.maikuaidoufu.permissions.Feature;
@@ -10,19 +9,23 @@ import cn.maikuaidoufu.region.RegionGroup;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
+import net.minecraft.client.gui.screens.Screen;
 
 public final class GuiGroupList
     extends GuiListBase<RegionGroup, WidgetGroupEntry, WidgetGroupList>
     implements ISelectionListener<RegionGroup>, GroupStoreListener
 {
-    public GuiGroupList()
+    private static final int LIST_Y = 50;
+    private static final int BOTTOM_MARGIN = 24;
+
+    public GuiGroupList(Screen parent)
     {
-        super(12, 64);
-        setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title"));
+        super(12, LIST_Y);
+        setParent(parent);
+        setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title.regions"));
     }
 
     @Override
@@ -34,7 +37,7 @@ public final class GuiGroupList
     @Override
     protected int getBrowserHeight()
     {
-        return getScreenHeight() - 88;
+        return getScreenHeight() - LIST_Y - BOTTOM_MARGIN;
     }
 
     @Override
@@ -43,7 +46,6 @@ public final class GuiGroupList
         super.initGui();
         clearWidgets();
         clearButtons();
-        GuiTabs.add(this, GuiTabs.Tab.GROUPS, 26);
         createTopButtons();
 
         if (ClientGroupStore.isConnected()
@@ -58,7 +60,7 @@ public final class GuiGroupList
             ClientActions.requestSnapshot();
         }
 
-        setListPosition(12, 64);
+        setListPosition(12, LIST_Y);
         reCreateListWidget();
         getListWidget().refreshEntries();
     }
@@ -79,17 +81,6 @@ public final class GuiGroupList
                 ? StringUtils.translate("maikuaidoufu_masa_tool.hover.not_connected")
                 : !permitted ? StringUtils.translate("maikuaidoufu_masa_tool.hover.no_permission") : "");
         addButton(importButton, (button, mouseButton) -> GuiBase.openGui(new GuiPlacementPicker(this)));
-        right -= importWidth + 4;
-
-        ButtonOnOff highlight = new ButtonOnOff(right, 26, -1, false,
-            "maikuaidoufu_masa_tool.button.render_highlights", Configs.RENDER_HIGHLIGHTS.getBooleanValue());
-        highlight.setX(right - highlight.getWidth());
-        addButton(highlight, (button, mouseButton) ->
-        {
-            Configs.RENDER_HIGHLIGHTS.setBooleanValue(!Configs.RENDER_HIGHLIGHTS.getBooleanValue());
-            Configs.saveConfig();
-            initGui();
-        });
     }
 
     @Override
@@ -125,7 +116,8 @@ public final class GuiGroupList
             status = StringUtils.translate("maikuaidoufu_masa_tool.status.group_count", getListWidget().getCurrentEntries().size());
         }
 
-        drawString(ctx, status, 12, 51, 0xFFAAAAAA);
+        // Top row: group count flush left, "Import from Litematica..." flush right.
+        drawString(ctx, status, 12, 32, 0xFFAAAAAA);
 
         if (ClientGroupStore.isConnected() && ClientGroupStore.groups().isEmpty())
         {

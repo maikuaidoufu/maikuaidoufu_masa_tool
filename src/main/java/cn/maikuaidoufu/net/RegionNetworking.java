@@ -12,6 +12,7 @@ import cn.maikuaidoufu.server.RegionPermissions;
 import cn.maikuaidoufu.server.RegionStore;
 import cn.maikuaidoufu.server.ServerConfig;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +25,8 @@ import net.minecraft.world.level.Level;
 
 public final class RegionNetworking
 {
+    private static final SnapshotRequestLimiter SNAPSHOT_REQUESTS = new SnapshotRequestLimiter();
+
     private RegionNetworking()
     {
     }
@@ -36,7 +39,9 @@ public final class RegionNetworking
         PayloadTypeRegistry.playC2S().registerLarge(EntryControlPayload.TYPE, EntryControlPayload.CODEC, RegionLimits.MAX_PAYLOAD_SIZE);
         PayloadTypeRegistry.playC2S().register(RequestSnapshotPayload.TYPE, RequestSnapshotPayload.CODEC);
 
-        PayloadTypeRegistry.playS2C().registerLarge(GroupListPayload.TYPE, GroupListPayload.CODEC, RegionLimits.MAX_PAYLOAD_SIZE);
+        PayloadTypeRegistry.playS2C().registerLarge(GroupListPayload.TYPE, GroupListPayload.CODEC, RegionLimits.MAX_SNAPSHOT_PAYLOAD_SIZE);
+        PayloadTypeRegistry.playS2C().registerLarge(GroupUpsertPayload.TYPE, GroupUpsertPayload.CODEC, RegionLimits.MAX_PAYLOAD_SIZE);
+        PayloadTypeRegistry.playS2C().register(GroupRemovePayload.TYPE, GroupRemovePayload.CODEC);
     }
 
     public static void registerServerHandlers()
@@ -54,8 +59,29 @@ public final class RegionNetworking
             context.server().execute(() -> handleEntryControl(context.player(), context.server(), payload))
         );
         ServerPlayNetworking.registerGlobalReceiver(RequestSnapshotPayload.TYPE, (payload, context) ->
-            context.server().execute(() -> sendSnapshot(context.player()))
+            context.server().execute(() ->
+            {
+                ServerPlayer player = context.player();
+
+                if (SNAPSHOT_REQUESTS.tryAcquire(player.getUUID(), System.nanoTime()))
+                {
+                    sendSnapshot(player);
+                }
+            })
         );
+    }
+
+    public static void onPlayerDisconnect(ServerPlayer player)
+    {
+        if (player != null)
+        {
+            SNAPSHOT_REQUESTS.remove(player.getUUID());
+        }
+    }
+
+    public static void clearRateLimits()
+    {
+        SNAPSHOT_REQUESTS.clear();
     }
 
     public static void sendSnapshot(ServerPlayer player)
@@ -86,6 +112,34 @@ public final class RegionNetworking
         for (ServerPlayer player : server.getPlayerList().getPlayers())
         {
             sendSnapshot(player);
+        }
+    }
+
+    /**
+     * Sends only the changed group to players who may see the region list.
+     * This replaces the O(total entries) full broadcast after every mutation.
+     */
+    public static void broadcastGroupUpsert(MinecraftServer server, RegionGroup group)
+    {
+        for (ServerPlayer player : server.getPlayerList().getPlayers())
+        {
+            if (FeaturePermissions.allows(player, Feature.VIEW_REGIONS)
+                && ServerPlayNetworking.canSend(player, GroupUpsertPayload.TYPE))
+            {
+                ServerPlayNetworking.send(player, new GroupUpsertPayload(group));
+            }
+        }
+    }
+
+    public static void broadcastGroupRemoved(MinecraftServer server, UUID groupId)
+    {
+        for (ServerPlayer player : server.getPlayerList().getPlayers())
+        {
+            if (FeaturePermissions.allows(player, Feature.VIEW_REGIONS)
+                && ServerPlayNetworking.canSend(player, GroupRemovePayload.TYPE))
+            {
+                ServerPlayNetworking.send(player, new GroupRemovePayload(groupId));
+            }
         }
     }
 
@@ -128,9 +182,13 @@ public final class RegionNetworking
             System.currentTimeMillis()
         );
 
-        RegionStore.save();
-        broadcast(server);
-        message(player, "maikuaidoufu_masa_tool.message.group_created", group.name());
+        boolean saved = saveOrWarn(player);
+        broadcastGroupUpsert(server, group);
+
+        if (saved)
+        {
+            message(player, "maikuaidoufu_masa_tool.message.group_created", group.name());
+        }
     }
 
     private static void handleCreateEntry(ServerPlayer player, MinecraftServer server, CreateEntryPayload payload)
@@ -180,9 +238,13 @@ public final class RegionNetworking
             return;
         }
 
-        RegionStore.save();
-        broadcast(server);
-        message(player, "maikuaidoufu_masa_tool.message.entry_created", payload.name());
+        boolean saved = saveOrWarn(player);
+        broadcastGroupUpsert(server, next);
+
+        if (saved)
+        {
+            message(player, "maikuaidoufu_masa_tool.message.entry_created", payload.name());
+        }
     }
 
     private static void handleGroupControl(ServerPlayer player, MinecraftServer server, GroupControlPayload payload)
@@ -209,41 +271,47 @@ public final class RegionNetworking
         }
 
         long now = System.currentTimeMillis();
-        boolean changed = false;
+        RegionGroup updated = null;
+        boolean removed = false;
 
         switch (payload.action())
         {
             case SET_ENABLED ->
             {
-                RegionManager.setGroupEnabled(group.id(), payload.enabled(), now);
-                changed = true;
+                updated = RegionManager.setGroupEnabled(group.id(), payload.enabled(), now);
             }
             case RENAME ->
             {
                 if (!group.defaultGroup() && RegionLimits.validName(payload.name()))
                 {
-                    RegionManager.renameGroup(group.id(), payload.name(), now);
-                    changed = true;
+                    updated = RegionManager.renameGroup(group.id(), payload.name(), now);
                 }
                 else
                 {
                     message(player, "maikuaidoufu_masa_tool.message.invalid_name");
                 }
             }
-            case DELETE -> changed = RegionManager.deleteGroup(group.id());
+            case DELETE -> removed = RegionManager.deleteGroup(group.id());
             case CLEAR ->
             {
-                RegionManager.clearGroup(group.id(), now);
-                changed = true;
+                updated = RegionManager.clearGroup(group.id(), now);
             }
         }
 
-        if (changed)
+        if (updated != null || removed)
         {
-            RegionStore.save();
-            broadcast(server);
+            boolean saved = saveOrWarn(player);
 
-            if (payload.action() == GroupControlPayload.Action.DELETE)
+            if (removed)
+            {
+                broadcastGroupRemoved(server, group.id());
+            }
+            else
+            {
+                broadcastGroupUpsert(server, updated);
+            }
+
+            if (saved && removed)
             {
                 message(player, "maikuaidoufu_masa_tool.message.group_deleted");
             }
@@ -276,17 +344,34 @@ public final class RegionNetworking
 
         long now = System.currentTimeMillis();
 
+        RegionGroup updated;
+
         if (payload.action() == EntryControlPayload.Action.SET_ENABLED)
         {
-            RegionManager.setEntryEnabled(group.id(), entry.id(), payload.enabled(), now);
+            updated = RegionManager.setEntryEnabled(group.id(), entry.id(), payload.enabled(), now);
         }
         else
         {
-            RegionManager.deleteEntry(group.id(), entry.id(), now);
+            updated = RegionManager.deleteEntry(group.id(), entry.id(), now);
         }
 
-        RegionStore.save();
-        broadcast(server);
+        if (updated != null)
+        {
+            saveOrWarn(player);
+            broadcastGroupUpsert(server, updated);
+        }
+    }
+
+    private static boolean saveOrWarn(ServerPlayer player)
+    {
+        boolean saved = RegionStore.save();
+
+        if (!saved)
+        {
+            message(player, "maikuaidoufu_masa_tool.message.save_failed");
+        }
+
+        return saved;
     }
 
     private static boolean validDraft(MinecraftServer server, EntryDraft draft)

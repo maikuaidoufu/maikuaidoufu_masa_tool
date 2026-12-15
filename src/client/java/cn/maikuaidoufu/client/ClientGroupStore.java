@@ -4,6 +4,7 @@ import cn.maikuaidoufu.net.GroupListPayload;
 import cn.maikuaidoufu.permissions.Feature;
 import cn.maikuaidoufu.region.RegionEntry;
 import cn.maikuaidoufu.region.RegionGroup;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
@@ -38,6 +39,66 @@ public final class ClientGroupStore
         connected = false;
         permissions = 0;
         protocolVersion = -1;
+    }
+
+    /**
+     * Applies an incremental update received after the initial snapshot.
+     * Before the first snapshot the update is ignored; the pending snapshot
+     * request will contain the current state instead.
+     */
+    public static boolean upsertGroup(RegionGroup group)
+    {
+        if (!connected || group == null)
+        {
+            return false;
+        }
+
+        List<RegionGroup> next = new ArrayList<>(groups);
+
+        for (int i = 0; i < next.size(); i++)
+        {
+            if (next.get(i).id().equals(group.id()))
+            {
+                if (next.get(i).equals(group))
+                {
+                    return false;
+                }
+
+                next.set(i, group);
+                groups = List.copyOf(next);
+                return true;
+            }
+        }
+
+        next.add(group);
+        groups = List.copyOf(next);
+        return true;
+    }
+
+    public static boolean removeGroup(UUID groupId)
+    {
+        if (!connected || groupId == null)
+        {
+            return false;
+        }
+
+        List<RegionGroup> next = new ArrayList<>(groups.size());
+
+        for (RegionGroup group : groups)
+        {
+            if (!group.id().equals(groupId))
+            {
+                next.add(group);
+            }
+        }
+
+        if (next.size() == groups.size())
+        {
+            return false;
+        }
+
+        groups = List.copyOf(next);
+        return true;
     }
 
     public static boolean isConnected()
