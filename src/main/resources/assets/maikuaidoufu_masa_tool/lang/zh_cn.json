@@ -75,5 +75,6 @@
   "maikuaidoufu_masa_tool.config_menu.hotkeys": "热键",
   "maikuaidoufu_masa_tool.button.wireframe": "线框: %s",
   "maikuaidoufu_masa_tool.label.yes": "§a是§r",
-  "maikuaidoufu_masa_tool.label.no": "§c否§r"
+  "maikuaidoufu_masa_tool.label.no": "§c否§r",
+  "maikuaidoufu_masa_tool.status.region_count": "共 %s 个区域"
 }

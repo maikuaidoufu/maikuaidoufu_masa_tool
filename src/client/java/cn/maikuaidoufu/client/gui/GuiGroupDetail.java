@@ -8,6 +8,7 @@ import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
+import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
 import java.util.UUID;
 import net.minecraft.client.gui.screens.Screen;
@@ -111,6 +112,20 @@ public final class GuiGroupDetail
     @Override
     public void onSelectionChange(RegionEntry entry)
     {
+    }
+
+    @Override
+    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    {
+        super.drawContents(ctx, mouseX, mouseY, partialTicks);
+        RegionGroup group = group();
+
+        if (group != null)
+        {
+            String status = StringUtils.translate(
+                "maikuaidoufu_masa_tool.status.region_count", group.entries().size());
+            drawString(ctx, status, 12, 32, 0xFFAAAAAA);
+        }
     }
 
     @Override

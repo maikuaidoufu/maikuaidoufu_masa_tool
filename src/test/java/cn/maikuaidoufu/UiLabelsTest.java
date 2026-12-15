@@ -38,6 +38,8 @@ class UiLabelsTest
         assertEquals("线框: %s", zh.get(NS + "button.wireframe").getAsString());
         assertEquals("§a是§r", zh.get(NS + "label.yes").getAsString());
         assertEquals("§c否§r", zh.get(NS + "label.no").getAsString());
+        assertEquals("共 %s 个分组", zh.get(NS + "status.group_count").getAsString());
+        assertEquals("共 %s 个区域", zh.get(NS + "status.region_count").getAsString());
 
         for (String removed : new String[] {
             "button.switch", "button.highlight", "button.render_highlights",
