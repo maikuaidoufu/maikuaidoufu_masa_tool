@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Original three-state (disabled / normal / hovered) pixel art drawn for this
- * mod: a round media pause button for region suppression and adjustment
+ * mod: a red round media pause button for region suppression and adjustment
  * sliders for the configuration menu. Both designs keep one transparent pixel
  * of padding inside their 14x14 cell so they stay visually centered.
  */
