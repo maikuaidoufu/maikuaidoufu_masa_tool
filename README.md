@@ -21,8 +21,8 @@ Doufu's Masa Tool 是作者 **B站：买块豆腐撞死算了** 为自己日常�
 | 分支 | Minecraft | 模组版本 | 维护级别 | 协议 |
 |---|---|---|---|---|
 | `main` | 26.1.2 | `2.0.0+26.1.2` | **主要维护** | v7 |
-| `26.2` | 26.2 | `2.0.0+26.2` | 次要维护 | v6 |
-| `1.21.11` | 1.21.11 | `2.0.0+1.21.11` | 次要维护 | v6 |
+| `26.2` | 26.2 | `2.0.0+26.2` | 次要维护 | v7 |
+| `1.21.11` | 1.21.11 | `2.0.0+1.21.11` | 次要维护 | v7 |
 
 - 除 `main`（26.1.2）是主要维护版本外，其余分支均为次要维护版本，更新可能滞后。
 - **不同协议版本互不兼容**；客户端与服务端的协议必须一致，两端必须一起更新。请勿混用不同分支或不同版本的 jar。
@@ -104,8 +104,8 @@ Doufu's Masa Tool is a collection of utilities that its author (**买块豆腐�
 | Branch | Minecraft | Mod version | Maintenance | Protocol |
 |---|---|---|---|---|
 | `main` | 26.1.2 | `2.0.0+26.1.2` | **Primary** | v7 |
-| `26.2` | 26.2 | `2.0.0+26.2` | Secondary | v6 |
-| `1.21.11` | 1.21.11 | `2.0.0+1.21.11` | Secondary | v6 |
+| `26.2` | 26.2 | `2.0.0+26.2` | Secondary | v7 |
+| `1.21.11` | 1.21.11 | `2.0.0+1.21.11` | Secondary | v7 |
 
 - `main` (26.1.2) is the primary maintained version; the other branches are secondary and may lag behind.
 - **Different protocol versions are incompatible.** Client and server must use the same protocol and be updated together. Do not mix jars from different branches or versions.
