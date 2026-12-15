@@ -14,10 +14,11 @@ Doufu's Masa Tool 是一个 Fabric 模组：**在指定区域内阻止观察者�
 
 ### 使用
 
-- 默认按 `C+F` 打开主菜单；依次点击「配置菜单 → 热键」可以修改打开界面的热键。
+- 默认按 `C+F` 打开主菜单；页面左上角用「模组名 v版本号 主菜单 => 页面名」显示当前位置。各级菜单都可用 `Esc` 返回上一层，不再提供返回按钮。
+- 打开「配置菜单」后，顶部横排的「渲染」「热键」标签用于切换分类；下方搜索框可筛选配置项。在「热键」标签里可以修改打开界面的热键。
 - 主菜单点击「区域侦测器禁用」进入区域列表：创建分组，再在分组里新建子区域（维度 + 坐标框），或用「从投影导入…」从 Litematica 导入。
 - 分组和子区域的开关只影响自身；只有同时启用的分组和子区域会生效。服务端判定并持久化，所有改动会同步给有权限的客户端。
-- 「配置菜单 → 渲染」里有「透视渲染」开关：关闭时区域框会被方块遮挡，开启后能穿墙看到。分组和子区域上可以用「线框：是/否」单独切换各自的线框显示。
+- 「配置菜单」的「渲染」标签里有「透视渲染」选项：关闭时区域框会被方块遮挡，开启后能穿墙看到。分组和子区域上可以用「线框：是/否」单独切换各自的线框显示。
 - 需要 Litematica 才能导入区域；不安装时其余功能仍可使用。
 
 ### 权限配置
@@ -86,6 +87,8 @@ MIT，见 [LICENSE](LICENSE)。
 - `malilib` 0.28.12 by masa — LGPLv3
 - `litematica` 0.27.14 by masa — LGPLv3
 
+主菜单「区域侦测器禁用」和「配置菜单」按钮左侧的图标取自 Litematica 的 `gui_widgets.png`（by masa，LGPLv3），仅截取了对应的两个 14×14 图标条。
+
 ---
 
 <a id="en"></a>
@@ -98,10 +101,11 @@ Since 2.0.0 the project only keeps region-scoped observer suppression. The nethe
 
 ### Usage
 
-- Press `C+F` by default to open the main menu; the hotkey can be changed under "Config Menu → Hotkeys".
+- Press `C+F` by default to open the main menu. The top-left title shows the breadcrumb "mod name vversion Main Menu => page name". In every menu, `Esc` returns to the previous level; there are no Back buttons.
+- In "Config Menu", the "Rendering" and "Hotkeys" tabs sit in a row at the top and switch categories; the search box below filters options. The hotkey for opening the UI is changed under "Hotkeys".
 - Click "Observer Suppression" in the main menu to open the region list: create a group, then add sub-regions (dimension + coordinate box) to it, or use "Import from placement..." to import from Litematica.
 - Group and sub-region switches only affect themselves; only a sub-region whose group is also enabled takes effect. The server decides and persists everything, and broadcasts changes to clients that are allowed to see them.
-- The X-ray rendering switch lives under "Config Menu → Rendering": with it off, region outlines are hidden behind blocks; with it on, they render through walls. Wireframes can also be toggled per group and per sub-region with "Wireframe: Yes/No".
+- The X-ray rendering option lives under the "Rendering" tab of "Config Menu": with it off, region outlines are hidden behind blocks; with it on, they render through walls. Wireframes can also be toggled per group and per sub-region with "Wireframe: Yes/No".
 - Litematica is only needed for importing regions; everything else works without it.
 
 ### Permissions
@@ -169,3 +173,5 @@ The two jars in `libs/` are third-party dependencies with separate licenses:
 
 - `malilib` 0.28.12 by masa — LGPLv3
 - `litematica` 0.27.14 by masa — LGPLv3
+
+The icons on the left of the main menu's "Observer Suppression" and "Config Menu" buttons are taken from Litematica's `gui_widgets.png` (by masa, LGPLv3): only the two 14×14 three-state icon strips were cropped.

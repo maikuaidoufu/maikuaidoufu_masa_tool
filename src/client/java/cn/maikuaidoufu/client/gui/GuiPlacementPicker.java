@@ -100,6 +100,8 @@ public final class GuiPlacementPicker
         String source = StringUtils.translate("maikuaidoufu_masa_tool.source.projection",
             placement.source(), placement.name());
         ClientActions.createGroup(groupName, source, drafts);
-        GuiBase.openGui(new GuiGroupList());
+        Screen parent = this.getParent();
+        Screen listParent = parent instanceof GuiBase parentGui ? parentGui.getParent() : null;
+        GuiBase.openGui(new GuiGroupList(listParent));
     }
 }

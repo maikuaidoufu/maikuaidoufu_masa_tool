@@ -29,7 +29,7 @@ public final class GuiGroupDetail
         setParent(parent);
         RegionGroup group = ClientGroupStore.group(groupId);
         setTitle(group == null
-            ? StringUtils.translate("maikuaidoufu_masa_tool.title")
+            ? StringUtils.translate("maikuaidoufu_masa_tool.title.regions")
             : group.defaultGroup()
                 ? StringUtils.translate("maikuaidoufu_masa_tool.group.default")
                 : group.name());
@@ -64,7 +64,7 @@ public final class GuiGroupDetail
 
         if (group == null)
         {
-            GuiBase.openGui(new GuiGroupList());
+            GuiBase.openGui(new GuiGroupList(this.parentForGroupList()));
             return;
         }
 
@@ -84,12 +84,6 @@ public final class GuiGroupDetail
     {
         int y = 26;
         int x = 12;
-
-        ButtonGeneric back = new ButtonGeneric(x, y, -1, 20,
-            StringUtils.translate("maikuaidoufu_masa_tool.button.back"));
-        back.setX(x);
-        addButton(back, (button, mouseButton) -> closeToParent());
-        x = back.getX() + back.getWidth() + 4;
 
         if (!group.defaultGroup() && ClientGroupStore.canEditGroup(group))
         {
@@ -151,7 +145,7 @@ public final class GuiGroupDetail
     {
         if (group() == null)
         {
-            GuiBase.openGui(new GuiGroupList());
+            GuiBase.openGui(new GuiGroupList(this.parentForGroupList()));
         }
         else
         {
@@ -159,15 +153,9 @@ public final class GuiGroupDetail
         }
     }
 
-    private void closeToParent()
+    private Screen parentForGroupList()
     {
-        if (this.parent != null)
-        {
-            this.mc.setScreen(this.parent);
-        }
-        else
-        {
-            this.onClose();
-        }
+        return this.parent instanceof GuiBase parentGui ? parentGui.getParent() : null;
     }
+
 }

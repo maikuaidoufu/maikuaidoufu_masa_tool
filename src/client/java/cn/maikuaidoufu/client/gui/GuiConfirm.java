@@ -17,6 +17,7 @@ public final class GuiConfirm extends GuiBase
         this.lines = List.copyOf(lines);
         this.onConfirm = onConfirm;
         this.parent = parent;
+        setParent(parent);
         setTitle(title);
     }
 

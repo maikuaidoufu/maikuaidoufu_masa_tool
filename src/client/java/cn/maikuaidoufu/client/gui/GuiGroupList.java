@@ -12,14 +12,16 @@ import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
+import net.minecraft.client.gui.screens.Screen;
 
 public final class GuiGroupList
     extends GuiListBase<RegionGroup, WidgetGroupEntry, WidgetGroupList>
     implements ISelectionListener<RegionGroup>, GroupStoreListener
 {
-    public GuiGroupList()
+    public GuiGroupList(Screen parent)
     {
         super(12, 64);
+        setParent(parent);
         setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title.regions"));
     }
 
@@ -41,9 +43,6 @@ public final class GuiGroupList
         super.initGui();
         clearWidgets();
         clearButtons();
-        ButtonGeneric back = new ButtonGeneric(12, 26, -1, 20,
-            StringUtils.translate("maikuaidoufu_masa_tool.button.back"));
-        addButton(back, (button, mouseButton) -> GuiBase.openGui(new GuiMainMenu()));
         createTopButtons();
 
         if (ClientGroupStore.isConnected()

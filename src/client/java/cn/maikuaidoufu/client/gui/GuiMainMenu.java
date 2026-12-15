@@ -8,14 +8,14 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Mod main menu in the style of Litematica's main menu: title at the top,
- * feature and configuration entries stacked on the upper left, then version
- * and author information below the configuration entry.
+ * feature and configuration entries in two columns on the upper left, then
+ * version and author information below the configuration entry.
  */
 public final class GuiMainMenu extends GuiBase
 {
     public GuiMainMenu()
     {
-        this.setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title.main_menu"));
+        this.setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title.main_menu", version()));
     }
 
     @Override
@@ -29,21 +29,20 @@ public final class GuiMainMenu extends GuiBase
         int y = 34;
         String regions = StringUtils.translate("maikuaidoufu_masa_tool.main_menu.regions");
         String config = StringUtils.translate("maikuaidoufu_masa_tool.main_menu.config");
-        int buttonWidth = Math.max(120, Math.max(this.getStringWidth(regions), this.getStringWidth(config)) + 24);
 
-        ButtonGeneric regionsButton = new ButtonGeneric(x, y, buttonWidth, 20, regions);
-        this.addButton(regionsButton, (button, mouseButton) -> GuiBase.openGui(new GuiGroupList()));
-        y += 24;
+        ButtonGeneric regionsButton = new ButtonGeneric(x, y, -1, 20, regions, ModButtonIcons.REGION_SUPPRESSION);
+        this.addButton(regionsButton, (button, mouseButton) -> GuiBase.openGui(new GuiGroupList(this)));
 
-        ButtonGeneric configButton = new ButtonGeneric(x, y, buttonWidth, 20, config);
-        this.addButton(configButton, (button, mouseButton) -> GuiBase.openGui(new GuiConfigMenu()));
+        int configX = regionsButton.getX() + regionsButton.getWidth() + 14;
+        ButtonGeneric configButton = new ButtonGeneric(configX, y, -1, 20, config, ModButtonIcons.CONFIGURATION);
+        this.addButton(configButton, (button, mouseButton) -> GuiBase.openGui(new GuiConfigMenu(this)));
 
         int infoY = y + 20 + 8;
-        int infoWidth = Math.max(buttonWidth, 260);
-        this.addLabel(x + 2, infoY, infoWidth, 12, 0xFFAAAAAA,
+        String author = StringUtils.translate("maikuaidoufu_masa_tool.main_menu.author");
+        int infoWidth = Math.max(configButton.getWidth(), this.getStringWidth(author) + 4);
+        this.addLabel(configX + 2, infoY, infoWidth, 12, 0xFFAAAAAA,
             StringUtils.translate("maikuaidoufu_masa_tool.general.version", version()));
-        this.addLabel(x + 2, infoY + 14, infoWidth, 12, 0xFFAAAAAA,
-            StringUtils.translate("maikuaidoufu_masa_tool.main_menu.author"));
+        this.addLabel(configX + 2, infoY + 14, infoWidth, 12, 0xFFAAAAAA, author);
     }
 
     private static String version()

@@ -28,7 +28,7 @@ class UiLabelsTest
     void chineseMenuAndToggleLabelsMatchRequest()
     {
         JsonObject zh = loadUnchecked("zh_cn");
-        assertEquals("Doufu's Masa Tool 主菜单", zh.get(NS + "title.main_menu").getAsString());
+        assertEquals("Doufu's Masa Tool v%s 主菜单", zh.get(NS + "title.main_menu").getAsString());
         assertEquals("区域侦测器禁用", zh.get(NS + "main_menu.regions").getAsString());
         assertEquals("配置菜单", zh.get(NS + "main_menu.config").getAsString());
         assertEquals("B站：买块豆腐撞死算了", zh.get(NS + "main_menu.author").getAsString());
@@ -41,7 +41,8 @@ class UiLabelsTest
 
         for (String removed : new String[] {
             "button.switch", "button.highlight", "button.render_highlights",
-            "tab.regions", "tab.hotkeys", "tab.general", "label.source"
+            "button.back", "button.xray_render", "hover.xray_render", "title.hotkeys", "title.render",
+            "tab.regions", "tab.hotkeys", "tab.general", "label.source", "title"
         })
         {
             assertFalse(zh.has(NS + removed), "stale translation key " + removed);

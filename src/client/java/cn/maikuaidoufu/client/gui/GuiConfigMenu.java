@@ -1,41 +1,91 @@
 package cn.maikuaidoufu.client.gui;
 
-import fi.dy.masa.malilib.gui.GuiBase;
+import cn.maikuaidoufu.MasaToolMod;
+import cn.maikuaidoufu.client.Configs;
+import fi.dy.masa.malilib.gui.GuiConfigsBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.util.StringUtils;
+import java.util.List;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 
 /**
- * Configuration menu: rendering settings and hotkeys each get their own page.
+ * Litematica-style configuration screen: text-sized category tabs in one row
+ * at the top, followed by the config list with an open search box. Rendering
+ * and hotkeys share this screen instead of being separate sub-menus. Escape
+ * returns to the parent menu.
  */
-public final class GuiConfigMenu extends GuiBase
+public final class GuiConfigMenu extends GuiConfigsBase
 {
-    public GuiConfigMenu()
+    private enum Tab
     {
-        this.setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title.config_menu"));
+        RENDER("maikuaidoufu_masa_tool.config_menu.render"),
+        HOTKEYS("maikuaidoufu_masa_tool.config_menu.hotkeys");
+
+        private final String translationKey;
+
+        Tab(String translationKey)
+        {
+            this.translationKey = translationKey;
+        }
+    }
+
+    private Tab tab = Tab.RENDER;
+
+    public GuiConfigMenu(Screen parent)
+    {
+        super(10, 50, MasaToolMod.MOD_ID, parent, "maikuaidoufu_masa_tool.title.config_menu");
+        this.setParent(parent);
     }
 
     @Override
     public void initGui()
     {
         super.initGui();
-        this.clearWidgets();
-        this.clearButtons();
 
-        int x = 12;
-        ButtonGeneric back = new ButtonGeneric(x, 26, -1, 20,
-            StringUtils.translate("maikuaidoufu_masa_tool.button.back"));
-        this.addButton(back, (button, mouseButton) -> GuiBase.openGui(new GuiMainMenu()));
+        int x = 10;
 
-        String render = StringUtils.translate("maikuaidoufu_masa_tool.config_menu.render");
-        String hotkeys = StringUtils.translate("maikuaidoufu_masa_tool.config_menu.hotkeys");
-        int width = Math.max(120, Math.max(this.getStringWidth(render), this.getStringWidth(hotkeys)) + 24);
-        int y = 52;
+        for (Tab tab : Tab.values())
+        {
+            String label = StringUtils.translate(tab.translationKey);
+            // Width follows the text only, like Litematica's category tabs.
+            int width = this.getStringWidth(label) + 16;
+            ButtonGeneric button = new ButtonGeneric(x, 26, width, 20, label);
+            button.setEnabled(tab != this.tab);
+            this.addButton(button, (clicked, mouseButton) ->
+            {
+                this.tab = tab;
+                this.initGui();
+            });
+            x += width + 2;
+        }
 
-        ButtonGeneric renderButton = new ButtonGeneric(x, y, width, 20, render);
-        this.addButton(renderButton, (button, mouseButton) -> GuiBase.openGui(new GuiRenderConfig()));
-        y += 24;
+        // The search icon/field is provided by MaLiLib's config list. Show the
+        // search box immediately instead of requiring an extra click.
+        this.getListWidget().getSearchBarWidget().setSearchOpen(true);
+    }
 
-        ButtonGeneric hotkeysButton = new ButtonGeneric(x, y, width, 20, hotkeys);
-        this.addButton(hotkeysButton, (button, mouseButton) -> GuiBase.openGui(new GuiHotkeys()));
+    @Override
+    public List<ConfigOptionWrapper> getConfigs()
+    {
+        return switch (this.tab)
+        {
+            case RENDER -> ConfigOptionWrapper.createFor(List.of(Configs.XRAY_HIGHLIGHTS));
+            case HOTKEYS -> ConfigOptionWrapper.createFor(List.of(Configs.OPEN_GUI));
+        };
+    }
+
+    @Override
+    public boolean onKeyTyped(KeyEvent event)
+    {
+        // GuiListBase normally lets an open search bar swallow Escape first.
+        // Here Escape always goes back to the parent menu.
+        if (event.key() == 256 && !event.hasShiftDown() && this.activeKeybindButton == null)
+        {
+            this.closeGui(true);
+            return true;
+        }
+
+        return super.onKeyTyped(event);
     }
 }
