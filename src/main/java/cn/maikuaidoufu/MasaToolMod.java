@@ -1,8 +1,6 @@
 package cn.maikuaidoufu;
 
 import cn.maikuaidoufu.net.RegionNetworking;
-import cn.maikuaidoufu.server.FeaturePermissions;
-import cn.maikuaidoufu.server.PermissionCommands;
 import cn.maikuaidoufu.server.RegionManager;
 import cn.maikuaidoufu.server.RegionStore;
 import cn.maikuaidoufu.server.ServerConfig;
@@ -23,12 +21,10 @@ public final class MasaToolMod implements ModInitializer
     {
         RegionNetworking.registerPayloads();
         RegionNetworking.registerServerHandlers();
-        PermissionCommands.register();
 
         ServerLifecycleEvents.SERVER_STARTED.register(server ->
         {
             ServerConfig.load();
-            FeaturePermissions.load();
             RegionStore.load(server);
         });
 

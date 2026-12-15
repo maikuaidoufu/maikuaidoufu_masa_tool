@@ -21,51 +21,35 @@ Doufu's Masa Tool 是一个 Fabric 模组：**在指定区域内阻止观察者�
 - 「配置菜单」的「渲染」标签里有「透视渲染」选项：关闭时区域框会被方块遮挡，开启后能穿墙看到。分组和子区域上可以用「线框：是/否」单独切换各自的线框显示。
 - 需要 Litematica 才能导入区域；不安装时其余功能仍可使用。
 
-### 权限配置
+### 权限等级
 
-服务端权限放在 `config/maikuaidoufu_masa_tool-permissions.json`，首次启动时自动生成。**每一项默认都是 `OPS`。** 修改后执行 `/masatool reload`（或重启服务器）即可生效。
+服务端只有一个权限配置项，位于 `config/maikuaidoufu_masa_tool-server.json`（首次启动自动生成；旧版配置缺少该项时会自动补为默认值 3 并写回）：
 
 ```json
-// 区域功能权限配置：每一项控制一个区域操作所需的权限，默认全部 OPS。
-// 可选值：EVERYONE（所有人）/ MODERATOR / OPS / ADMIN / OWNER（对应命令权限 1~4 级，高档满足低档）/ NOBODY（禁用，连 OP 也不能用）。
-// OPS = 命令权限等级 2。修改后执行 /masatool reload 或重启服务器生效；手写注释在自动重写时会被保留。
 {
-  // 查看区域列表；设为 EVERYONE 可让所有玩家看到区域框
-  "viewRegions": "OPS",
-  // 创建新的区域组
-  "createGroup": "OPS",
-  // 向内置默认组添加子区域（默认组无 owner）
-  "addDefaultRegion": "OPS",
-  // 启用/禁用、重命名组
-  "editGroup": "OPS",
-  // 删除组（默认组不可删除）
-  "deleteGroup": "OPS",
-  // 清空组内所有子区域（默认组仍需本权限）
-  "clearGroup": "OPS",
-  // 向普通组添加子区域
-  "addRegion": "OPS",
-  // 启用/禁用、删除子区域
-  "editRegion": "OPS",
-  // 执行 /masatool reload 热重载本配置
-  "reloadConfig": "OPS",
-  // 允许玩家管理自己创建的组/子区域，即使没有对应权限（默认关）；默认组无 owner，清空仍需 clearGroup 权限
-  "ownerBypass": false
+  "requiredPermissionLevel": 3,
+  "maxGroups": 256,
+  "maxEntriesPerGroup": 256,
+  "maxTotalEntries": 8192
 }
 ```
 
-可选值：
+`requiredPermissionLevel` 是**使用全部模组功能所需的最低权限等级**（查看区域列表/线框、创建与管理分组和子区域、导入等都会检查这一项）。默认为 `3`，可选 `0`～`4`，超出范围会被限制到该区间：
 
-| 值 | 含义 |
+| 值 | 对应权限 |
 |---|---|
-| `EVERYONE` | 所有玩家 |
-| `MODERATOR` / `OPS` / `ADMIN` / `OWNER` | 对应 Minecraft 命令权限等级 1 / 2 / 3 / 4，高等级自动满足低等级要求 |
-| `NOBODY` | 对所有人禁用该操作，包括 OP |
+| `0` | 所有人（包括普通玩家） |
+| `1` | MODERATOR（命令权限等级 1） |
+| `2` | GAMEMASTER（等级 2） |
+| `3` | ADMIN（等级 3，默认） |
+| `4` | OWNER（等级 4） |
 
-- 默认 `viewRegions: OPS` 意味着普通玩家拿到的是**空的区域列表，也看不到高亮框**。想让所有人都能看到就设为 `EVERYONE`。观察者抑制本身由服务端判定，不受影响。
-- 权限文件支持 `//` 行注释和 `/* ... */` 块注释；自动重写时会保留手写在对应键上方的注释。
-- 旧版本权限文件里的 `portalLog`、`chunkMonitor` 已不再使用，加载时会被自动移除。
-- 服务端会重新校验每一次操作，改客户端也绕不过去。协议当前为 **v6**（增量同步与快照限流），与旧版本客户端或服务端不兼容，两端必须一起更新。
-- 服务端数量限额仍在 `config/maikuaidoufu_masa_tool-server.json`（分组数、每组子区域数、总子区域数）。
+高等级自动满足低等级要求。原版服务器的 `/op` 默认给的是等级 **4**（`op-permission-level=4`），因此默认 OP 可以满足默认要求 3；如果希望只有 4 级才能使用，把配置改成 `4`。
+
+- 修改该文件后**重启服务端**生效。旧版的逐功能权限文件 `maikuaidoufu_masa_tool-permissions.json`、`ownerBypass` 和 `/masatool reload` 已全部移除；旧的权限文件不再读取，可以自行删除。
+- 不满足等级的玩家不会收到区域列表或线框数据，服务端也不会执行其操作请求。在游戏内按打开界面的快捷键时不会进入菜单，而是直接在聊天框显示红字：`模组Doufu's Masa Tool所需的最低权限为n`（`n` 为当前配置的所需等级）。服务端仍会重新校验每一次操作。
+- 观察者抑制本身仍由服务端执行，即使玩家没有权限管理区域，区域内的观察者禁用依然生效。
+- 协议当前为 **v7**（单一权限等级快照；区域改动增量同步、快照请求限流）。与旧版本客户端或服务端不兼容，两端必须一起更新。
 
 ### 构建与测试
 
@@ -108,51 +92,35 @@ Since 2.0.0 the project only keeps region-scoped observer suppression. The nethe
 - The X-ray rendering option lives under the "Rendering" tab of "Config Menu": with it off, region outlines are hidden behind blocks; with it on, they render through walls. Wireframes can also be toggled per group and per sub-region with "Wireframe: Yes/No".
 - Litematica is only needed for importing regions; everything else works without it.
 
-### Permissions
+### Permission level
 
-Server-side permissions live in `config/maikuaidoufu_masa_tool-permissions.json`, created on the first server start. **Every entry defaults to `OPS`.** Edit the file, then run `/masatool reload` (or restart the server) to apply the changes.
+The server has a single permission setting in `config/maikuaidoufu_masa_tool-server.json` (generated on first start; older files missing the key get it added automatically with the default value 3):
 
 ```json
-// 区域功能权限配置：每一项控制一个区域操作所需的权限，默认全部 OPS。
-// 可选值：EVERYONE（所有人）/ MODERATOR / OPS / ADMIN / OWNER（对应命令权限 1~4 级，高档满足低档）/ NOBODY（禁用，连 OP 也不能用）。
-// OPS = 命令权限等级 2。修改后执行 /masatool reload 或重启服务器生效；手写注释在自动重写时会被保留。
 {
-  // 查看区域列表；设为 EVERYONE 可让所有玩家看到区域框
-  "viewRegions": "OPS",
-  // 创建新的区域组
-  "createGroup": "OPS",
-  // 向内置默认组添加子区域（默认组无 owner）
-  "addDefaultRegion": "OPS",
-  // 启用/禁用、重命名组
-  "editGroup": "OPS",
-  // 删除组（默认组不可删除）
-  "deleteGroup": "OPS",
-  // 清空组内所有子区域（默认组仍需本权限）
-  "clearGroup": "OPS",
-  // 向普通组添加子区域
-  "addRegion": "OPS",
-  // 启用/禁用、删除子区域
-  "editRegion": "OPS",
-  // 执行 /masatool reload 热重载本配置
-  "reloadConfig": "OPS",
-  // 允许玩家管理自己创建的组/子区域，即使没有对应权限（默认关）；默认组无 owner，清空仍需 clearGroup 权限
-  "ownerBypass": false
+  "requiredPermissionLevel": 3,
+  "maxGroups": 256,
+  "maxEntriesPerGroup": 256,
+  "maxTotalEntries": 8192
 }
 ```
 
-Allowed values:
+`requiredPermissionLevel` is the **minimum permission level required to use any mod feature** (viewing the region list/outlines, creating and managing groups and sub-regions, importing, and so on are all gated by this one value). It defaults to `3` and accepts `0`–`4`; out-of-range values are clamped:
 
-| Value | Meaning |
+| Value | Permission |
 |---|---|
-| `EVERYONE` | any player |
-| `MODERATOR` / `OPS` / `ADMIN` / `OWNER` | Minecraft command permission levels 1 / 2 / 3 / 4; a higher level also satisfies a lower one |
-| `NOBODY` | operation disabled for everyone, including OPs |
+| `0` | Everyone, including ordinary players |
+| `1` | MODERATOR (command permission level 1) |
+| `2` | GAMEMASTER (level 2) |
+| `3` | ADMIN (level 3, default) |
+| `4` | OWNER (level 4) |
 
-- With the default `viewRegions: OPS`, ordinary players get an **empty region list and no outlines**. Set it to `EVERYONE` if everyone should see the regions. Observer suppression itself is server-authoritative and still works.
-- The permissions file accepts `//` line comments and `/* ... */` block comments. Hand-written comments above a key survive automatic rewrites.
-- `portalLog` and `chunkMonitor` from older permissions files are no longer used and are removed when the file is loaded.
-- The server re-checks every action, so a modified client cannot bypass these rules. The protocol is now **v6** (incremental sync and rate-limited snapshot requests) and is incompatible with older clients or servers; update both together.
-- Server-side limits still live in `config/maikuaidoufu_masa_tool-server.json` (groups, sub-regions per group, total sub-regions).
+Higher levels automatically satisfy lower ones. Vanilla's `/op` actually grants level **4** by default (`op-permission-level=4`), so normal OPs satisfy the default requirement of 3; set the value to `4` if only owners should have access.
+
+- **Restart the server** after editing the file. The old per-feature `maikuaidoufu_masa_tool-permissions.json`, `ownerBypass` and `/masatool reload` were all removed; the old permissions file is no longer read and may be deleted.
+- Players below the required level receive no region list or outline data, and the server rejects their action requests. Pressing a GUI-opening hotkey in game does not open the menu; a red chat message appears instead: `模组Doufu's Masa Tool所需的最低权限为n` (`n` is the configured required level, shown in Chinese; the English client uses an English translation of the same message). The server still re-checks every operation.
+- Observer suppression itself still runs on the server, so suppression inside regions keeps working even for players who cannot manage regions.
+- The protocol is now **v7** (single permission-level snapshot, incremental region changes and rate-limited snapshot requests). It is incompatible with older clients or servers; update both together.
 
 ### Build and tests
 
