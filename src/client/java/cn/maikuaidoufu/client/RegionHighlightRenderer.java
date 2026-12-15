@@ -37,7 +37,7 @@ public final class RegionHighlightRenderer implements IRenderer
     {
         Minecraft mc = Minecraft.getInstance();
 
-        if (mc.level == null || !Configs.RENDER_HIGHLIGHTS.getBooleanValue())
+        if (mc.level == null)
         {
             return;
         }

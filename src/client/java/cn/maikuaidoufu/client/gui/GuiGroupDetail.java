@@ -9,11 +9,8 @@ import cn.maikuaidoufu.region.RegionGroup;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
-import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
-import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -105,35 +102,24 @@ public final class GuiGroupDetail
         }
 
         boolean canMaster = ClientGroupStore.canEditGroup(group);
-        ButtonOnOff master = new HintOnOff(x, y, -1, false,
-            "maikuaidoufu_masa_tool.button.switch", group.enabled());
+        HintOnOff master = new HintOnOff(x, y, -1, false,
+            "maikuaidoufu_masa_tool.button.enabled", group.enabled());
         master.setEnabled(canMaster);
         GuiHints.set(master, canMaster ? "" : StringUtils.translate("maikuaidoufu_masa_tool.hover.no_permission"));
         addButton(master, (button, mouseButton) ->
             ClientActions.setGroupEnabled(group.id(), !group.enabled()));
         x = master.getX() + master.getWidth() + 4;
 
-        ButtonOnOff highlight = new ButtonOnOff(x, y, -1, false,
-            "maikuaidoufu_masa_tool.button.highlight", ClientHighlightStore.groupOverride(group.id()));
+        HintOnOff highlight = new HintOnOff(x, y, -1, false,
+            "maikuaidoufu_masa_tool.button.wireframe", ClientHighlightStore.groupOverride(group.id()));
         addButton(highlight, (button, mouseButton) ->
         {
             ClientHighlightStore.toggleGroup(group.id());
             initGui();
         });
 
-        int right = getScreenWidth() - 10;
-
-        boolean clear = group.defaultGroup();
-        boolean canDelete = clear ? ClientGroupStore.canClearGroup(group) : ClientGroupStore.canDeleteGroup(group);
-        ButtonGeneric delete = new HintButton(right, y, -1, 20,
-            StringUtils.translate(clear ? "maikuaidoufu_masa_tool.button.clear" : "maikuaidoufu_masa_tool.button.delete"));
-        delete.setX(right - delete.getWidth());
-        delete.setEnabled(canDelete);
-        GuiHints.set(delete, canDelete ? "" : StringUtils.translate("maikuaidoufu_masa_tool.hover.no_permission"));
-        addButton(delete, (button, mouseButton) -> confirmDelete(group));
-        right = delete.getX() - 3;
-
         boolean canAdd = ClientGroupStore.canCreateEntry(group);
+        int right = getScreenWidth() - 10;
         ButtonGeneric add = new HintButton(right, y, -1, 20,
             StringUtils.translate("maikuaidoufu_masa_tool.button.create_entry"));
         add.setX(right - add.getWidth());
@@ -141,28 +127,6 @@ public final class GuiGroupDetail
         GuiHints.set(add, canAdd ? "" : StringUtils.translate("maikuaidoufu_masa_tool.hover.no_permission"));
         addButton(add, (button, mouseButton) ->
             GuiBase.openGui(new GuiCreateEntry(group.id(), this)));
-    }
-
-    private void confirmDelete(RegionGroup group)
-    {
-        String title = StringUtils.translate(group.defaultGroup()
-            ? "maikuaidoufu_masa_tool.confirm.clear_title"
-            : "maikuaidoufu_masa_tool.confirm.delete_title");
-        String message = StringUtils.translate(group.defaultGroup()
-            ? "maikuaidoufu_masa_tool.confirm.clear_message"
-            : "maikuaidoufu_masa_tool.confirm.delete_message", group.name(), group.entries().size());
-
-        GuiBase.openGui(new GuiConfirm(title, List.of(message), () ->
-        {
-            if (group.defaultGroup())
-            {
-                ClientActions.clearGroup(group.id());
-            }
-            else
-            {
-                ClientActions.deleteGroup(group.id());
-            }
-        }, this));
     }
 
     @Override
@@ -180,21 +144,6 @@ public final class GuiGroupDetail
     @Override
     public void onSelectionChange(RegionEntry entry)
     {
-    }
-
-    @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
-    {
-        super.drawContents(ctx, mouseX, mouseY, partialTicks);
-        RegionGroup group = group();
-
-        if (group != null)
-        {
-            String source = group.defaultGroup()
-                ? StringUtils.translate("maikuaidoufu_masa_tool.source.manual")
-                : StringUtils.translate("maikuaidoufu_masa_tool.label.source", group.source());
-            drawString(ctx, source, 12, 50, 0xFF999999);
-        }
     }
 
     @Override

@@ -8,7 +8,6 @@ import cn.maikuaidoufu.region.RegionEntry;
 import cn.maikuaidoufu.region.RegionGroup;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
@@ -45,8 +44,8 @@ public final class WidgetEntry extends WidgetListEntryBase<RegionEntry>
         addButton(delete, (button, mouseButton) -> confirmDelete());
         right = delete.getX() - 2;
 
-        ButtonOnOff highlight = new ButtonOnOff(right, buttonY, -1, true,
-            "maikuaidoufu_masa_tool.button.highlight", ClientHighlightStore.entryOverride(entry.id()));
+        HintOnOff highlight = new HintOnOff(right, buttonY, -1, true,
+            "maikuaidoufu_masa_tool.button.wireframe", ClientHighlightStore.entryOverride(entry.id()));
         addButton(highlight, (button, mouseButton) ->
         {
             ClientHighlightStore.toggleEntry(this.entry.id());
@@ -54,7 +53,7 @@ public final class WidgetEntry extends WidgetListEntryBase<RegionEntry>
         });
         right = highlight.getX() - 2;
 
-        ButtonOnOff enabled = new HintOnOff(right, buttonY, -1, true,
+        HintOnOff enabled = new HintOnOff(right, buttonY, -1, true,
             "maikuaidoufu_masa_tool.button.enabled", entry.enabled());
         enabled.setEnabled(canEdit);
         GuiHints.set(enabled, !canEdit

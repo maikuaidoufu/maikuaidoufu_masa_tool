@@ -1,7 +1,7 @@
 package cn.maikuaidoufu.client;
 
 import cn.maikuaidoufu.MasaToolMod;
-import cn.maikuaidoufu.client.gui.GuiGroupList;
+import cn.maikuaidoufu.client.gui.GuiMainMenu;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -37,7 +37,6 @@ public final class Configs implements IConfigHandler
         "",
         "maikuaidoufu_masa_tool.config.name.open_gui",
         "maikuaidoufu_masa_tool.config.name.open_gui");
-    public static final ConfigBoolean RENDER_HIGHLIGHTS = new ConfigBoolean("renderHighlights", true);
     public static final ConfigBoolean XRAY_HIGHLIGHTS = new ConfigBoolean(
         "xrayHighlights",
         false,
@@ -45,7 +44,7 @@ public final class Configs implements IConfigHandler
         "maikuaidoufu_masa_tool.config.name.xray_render",
         "maikuaidoufu_masa_tool.config.name.xray_render");
     public static final List<IConfigBase> OPTIONS =
-        List.of(RENDER_HIGHLIGHTS, XRAY_HIGHLIGHTS);
+        List.of(XRAY_HIGHLIGHTS);
 
     private Configs()
     {
@@ -65,7 +64,7 @@ public final class Configs implements IConfigHandler
 
                 if (mc.screen == null)
                 {
-                    GuiBase.openGui(new GuiGroupList());
+                    GuiBase.openGui(new GuiMainMenu());
                 }
 
                 return true;

@@ -2,7 +2,6 @@ package cn.maikuaidoufu.client.gui;
 
 import cn.maikuaidoufu.client.ClientActions;
 import cn.maikuaidoufu.client.ClientGroupStore;
-import cn.maikuaidoufu.client.Configs;
 import cn.maikuaidoufu.client.GroupStoreListener;
 import cn.maikuaidoufu.client.compat.LitematicaSupport;
 import cn.maikuaidoufu.permissions.Feature;
@@ -10,7 +9,6 @@ import cn.maikuaidoufu.region.RegionGroup;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
@@ -22,7 +20,7 @@ public final class GuiGroupList
     public GuiGroupList()
     {
         super(12, 64);
-        setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title"));
+        setTitle(StringUtils.translate("maikuaidoufu_masa_tool.title.regions"));
     }
 
     @Override
@@ -43,7 +41,9 @@ public final class GuiGroupList
         super.initGui();
         clearWidgets();
         clearButtons();
-        GuiTabs.add(this, GuiTabs.Tab.GROUPS, 26);
+        ButtonGeneric back = new ButtonGeneric(12, 26, -1, 20,
+            StringUtils.translate("maikuaidoufu_masa_tool.button.back"));
+        addButton(back, (button, mouseButton) -> GuiBase.openGui(new GuiMainMenu()));
         createTopButtons();
 
         if (ClientGroupStore.isConnected()
@@ -79,17 +79,6 @@ public final class GuiGroupList
                 ? StringUtils.translate("maikuaidoufu_masa_tool.hover.not_connected")
                 : !permitted ? StringUtils.translate("maikuaidoufu_masa_tool.hover.no_permission") : "");
         addButton(importButton, (button, mouseButton) -> GuiBase.openGui(new GuiPlacementPicker(this)));
-        right -= importWidth + 4;
-
-        ButtonOnOff highlight = new ButtonOnOff(right, 26, -1, false,
-            "maikuaidoufu_masa_tool.button.render_highlights", Configs.RENDER_HIGHLIGHTS.getBooleanValue());
-        highlight.setX(right - highlight.getWidth());
-        addButton(highlight, (button, mouseButton) ->
-        {
-            Configs.RENDER_HIGHLIGHTS.setBooleanValue(!Configs.RENDER_HIGHLIGHTS.getBooleanValue());
-            Configs.saveConfig();
-            initGui();
-        });
     }
 
     @Override

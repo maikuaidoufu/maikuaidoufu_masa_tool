@@ -14,10 +14,10 @@ Doufu's Masa Tool 是一个 Fabric 模组：**在指定区域内阻止观察者�
 
 ### 使用
 
-- 默认按 `C+F` 打开界面，可在「热键」页签修改。
-- 在「区域侦测器禁用」页签创建分组，再在分组里新建子区域（维度 + 坐标框），或用「从投影导入…」从 Litematica 导入。
+- 默认按 `C+F` 打开主菜单；依次点击「配置菜单 → 热键」可以修改打开界面的热键。
+- 主菜单点击「区域侦测器禁用」进入区域列表：创建分组，再在分组里新建子区域（维度 + 坐标框），或用「从投影导入…」从 Litematica 导入。
 - 分组和子区域的开关只影响自身；只有同时启用的分组和子区域会生效。服务端判定并持久化，所有改动会同步给有权限的客户端。
-- 通用页有「透视渲染」开关：关闭时区域框会被方块遮挡，开启后能穿墙看到。区域列表和详情里也可以单独切换高亮。
+- 「配置菜单 → 渲染」里有「透视渲染」开关：关闭时区域框会被方块遮挡，开启后能穿墙看到。分组和子区域上可以用「线框：是/否」单独切换各自的线框显示。
 - 需要 Litematica 才能导入区域；不安装时其余功能仍可使用。
 
 ### 权限配置
@@ -98,10 +98,10 @@ Since 2.0.0 the project only keeps region-scoped observer suppression. The nethe
 
 ### Usage
 
-- Press `C+F` by default to open the GUI; the key can be changed in the Hotkeys tab.
-- Create a group in the Observer Suppression tab, then add sub-regions (dimension + coordinate box) to it, or use "Import from placement..." to import from Litematica.
+- Press `C+F` by default to open the main menu; the hotkey can be changed under "Config Menu → Hotkeys".
+- Click "Observer Suppression" in the main menu to open the region list: create a group, then add sub-regions (dimension + coordinate box) to it, or use "Import from placement..." to import from Litematica.
 - Group and sub-region switches only affect themselves; only a sub-region whose group is also enabled takes effect. The server decides and persists everything, and broadcasts changes to clients that are allowed to see them.
-- The General tab has an X-ray rendering switch: with it off, region outlines are hidden behind blocks; with it on, they render through walls. Highlights can also be toggled per group and per sub-region.
+- The X-ray rendering switch lives under "Config Menu → Rendering": with it off, region outlines are hidden behind blocks; with it on, they render through walls. Wireframes can also be toggled per group and per sub-region with "Wireframe: Yes/No".
 - Litematica is only needed for importing regions; everything else works without it.
 
 ### Permissions

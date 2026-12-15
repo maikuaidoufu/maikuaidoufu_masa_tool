@@ -2,7 +2,10 @@ package cn.maikuaidoufu.client.gui;
 
 import cn.maikuaidoufu.MasaToolMod;
 import cn.maikuaidoufu.client.Configs;
+import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiConfigsBase;
+import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.util.StringUtils;
 import java.util.List;
 
 public final class GuiHotkeys extends GuiConfigsBase
@@ -16,7 +19,9 @@ public final class GuiHotkeys extends GuiConfigsBase
     public void initGui()
     {
         super.initGui();
-        GuiTabs.add(this, GuiTabs.Tab.HOTKEYS, 26);
+        ButtonGeneric back = new ButtonGeneric(10, 26, -1, 20,
+            StringUtils.translate("maikuaidoufu_masa_tool.button.back"));
+        this.addButton(back, (button, mouseButton) -> GuiBase.openGui(new GuiConfigMenu()));
     }
 
     @Override

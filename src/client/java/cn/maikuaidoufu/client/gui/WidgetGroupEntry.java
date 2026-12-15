@@ -7,7 +7,6 @@ import cn.maikuaidoufu.region.RegionEntry;
 import cn.maikuaidoufu.region.RegionGroup;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
@@ -50,8 +49,8 @@ public final class WidgetGroupEntry extends WidgetListEntryBase<RegionGroup>
         addButton(delete, (button, mouseButton) -> confirmDelete());
         right = delete.getX() - 2;
 
-        ButtonOnOff highlight = new ButtonOnOff(right, buttonY, -1, true,
-            "maikuaidoufu_masa_tool.button.highlight", ClientHighlightStore.groupOverride(group.id()));
+        HintOnOff highlight = new HintOnOff(right, buttonY, -1, true,
+            "maikuaidoufu_masa_tool.button.wireframe", ClientHighlightStore.groupOverride(group.id()));
         addButton(highlight, (button, mouseButton) ->
         {
             ClientHighlightStore.toggleGroup(this.group.id());
@@ -60,8 +59,8 @@ public final class WidgetGroupEntry extends WidgetListEntryBase<RegionGroup>
         right = highlight.getX() - 2;
 
         boolean canMaster = ClientGroupStore.canEditGroup(group);
-        ButtonOnOff master = new HintOnOff(right, buttonY, -1, true,
-            "maikuaidoufu_masa_tool.button.switch", group.enabled());
+        HintOnOff master = new HintOnOff(right, buttonY, -1, true,
+            "maikuaidoufu_masa_tool.button.enabled", group.enabled());
         master.setEnabled(canMaster);
         GuiHints.set(master, canMaster ? "" : StringUtils.translate("maikuaidoufu_masa_tool.hover.no_permission"));
         addButton(master, (button, mouseButton) ->
