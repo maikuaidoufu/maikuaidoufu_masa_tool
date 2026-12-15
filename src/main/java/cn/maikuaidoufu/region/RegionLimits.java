@@ -4,9 +4,9 @@ import java.util.UUID;
 
 public final class RegionLimits
 {
-    // v2: language-neutral PortalEventPayload. v3: chunk load watcher.
-    // v4: GroupListPayload carries a per-feature permission mask.
-    public static final int PROTOCOL_VERSION = 4;
+    // v5: region-only build. The portal log, chunk watcher and verifier export
+    // were removed, and the permission mask only covers region features now.
+    public static final int PROTOCOL_VERSION = 5;
 
     public static final int MAX_GROUPS = 256;
     public static final int MAX_ENTRIES_PER_GROUP = 256;
