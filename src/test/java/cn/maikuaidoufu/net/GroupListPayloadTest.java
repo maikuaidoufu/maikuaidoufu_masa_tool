@@ -51,9 +51,9 @@ class GroupListPayloadTest
     }
 
     @Test
-    void defaultPermissionLevelIsThreeAndRangeEndsAtFour()
+    void defaultPermissionLevelIsFour()
     {
-        assertEquals(3, ServerConfig.DEFAULT_REQUIRED_PERMISSION_LEVEL);
+        assertEquals(4, ServerConfig.DEFAULT_REQUIRED_PERMISSION_LEVEL);
         assertEquals(4, ServerConfig.MAX_PERMISSION_LEVEL);
     }
 }

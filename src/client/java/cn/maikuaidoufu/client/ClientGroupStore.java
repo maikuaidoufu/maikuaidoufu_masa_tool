@@ -17,7 +17,7 @@ public final class ClientGroupStore
     private static volatile List<RegionGroup> groups = List.of();
     private static volatile boolean connected;
     private static volatile boolean allowed;
-    private static volatile int requiredPermissionLevel = 3;
+    private static volatile int requiredPermissionLevel = 4;
     private static volatile int protocolVersion = -1;
 
     private ClientGroupStore()
@@ -38,7 +38,7 @@ public final class ClientGroupStore
         groups = List.of();
         connected = false;
         allowed = false;
-        requiredPermissionLevel = 3;
+        requiredPermissionLevel = 4;
         protocolVersion = -1;
     }
 

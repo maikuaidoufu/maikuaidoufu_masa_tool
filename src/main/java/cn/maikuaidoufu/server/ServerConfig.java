@@ -18,7 +18,7 @@ import net.fabricmc.loader.api.FabricLoader;
  */
 public final class ServerConfig
 {
-    public static final int DEFAULT_REQUIRED_PERMISSION_LEVEL = 3;
+    public static final int DEFAULT_REQUIRED_PERMISSION_LEVEL = 4;
     public static final int MAX_PERMISSION_LEVEL = 4;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final String FILE_NAME = "maikuaidoufu_masa_tool-server.json";

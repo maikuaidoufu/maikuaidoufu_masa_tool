@@ -23,28 +23,28 @@ Doufu's Masa Tool 是一个 Fabric 模组：**在指定区域内阻止观察者�
 
 ### 权限等级
 
-服务端只有一个权限配置项，位于 `config/maikuaidoufu_masa_tool-server.json`（首次启动自动生成；旧版配置缺少该项时会自动补为默认值 3 并写回）：
+服务端只有一个权限配置项，位于 `config/maikuaidoufu_masa_tool-server.json`（首次启动自动生成；旧版配置缺少该项时会自动补为默认值 4 并写回）：
 
 ```json
 {
-  "requiredPermissionLevel": 3,
+  "requiredPermissionLevel": 4,
   "maxGroups": 256,
   "maxEntriesPerGroup": 256,
   "maxTotalEntries": 8192
 }
 ```
 
-`requiredPermissionLevel` 是**使用全部模组功能所需的最低权限等级**（查看区域列表/线框、创建与管理分组和子区域、导入等都会检查这一项）。默认为 `3`，可选 `0`～`4`，超出范围会被限制到该区间：
+`requiredPermissionLevel` 是**使用全部模组功能所需的最低权限等级**（查看区域列表/线框、创建与管理分组和子区域、导入等都会检查这一项）。默认为 `4`，可选 `0`～`4`，超出范围会被限制到该区间：
 
 | 值 | 对应权限 |
 |---|---|
 | `0` | 所有人（包括普通玩家） |
 | `1` | MODERATOR（命令权限等级 1） |
 | `2` | GAMEMASTER（等级 2） |
-| `3` | ADMIN（等级 3，默认） |
-| `4` | OWNER（等级 4） |
+| `3` | ADMIN（等级 3） |
+| `4` | OWNER（等级 4，默认） |
 
-高等级自动满足低等级要求。原版服务器的 `/op` 默认给的是等级 **4**（`op-permission-level=4`），因此默认 OP 可以满足默认要求 3；如果希望只有 4 级才能使用，把配置改成 `4`。
+高等级自动满足低等级要求。原版服务器的 `/op` 默认给的是等级 **4**（`op-permission-level=4`），与默认要求一致：只有拥有等级 4 权限的玩家（例如默认 OP）才能使用模组功能。把该值改为 3，则等级 3 的管理员和等级 4 的所有者都可以使用，以此类推；设为 0 则所有玩家都可以使用。
 
 - 修改该文件后**重启服务端**生效。旧版的逐功能权限文件 `maikuaidoufu_masa_tool-permissions.json`、`ownerBypass` 和 `/masatool reload` 已全部移除；旧的权限文件不再读取，可以自行删除。
 - 不满足等级的玩家不会收到区域列表或线框数据，服务端也不会执行其操作请求。在游戏内按打开界面的快捷键时不会进入菜单，而是直接在聊天框显示红字：`模组Doufu's Masa Tool所需的最低权限为n`（`n` 为当前配置的所需等级）。服务端仍会重新校验每一次操作。
@@ -94,28 +94,28 @@ Since 2.0.0 the project only keeps region-scoped observer suppression. The nethe
 
 ### Permission level
 
-The server has a single permission setting in `config/maikuaidoufu_masa_tool-server.json` (generated on first start; older files missing the key get it added automatically with the default value 3):
+The server has a single permission setting in `config/maikuaidoufu_masa_tool-server.json` (generated on first start; older files missing the key get it added automatically with the default value 4):
 
 ```json
 {
-  "requiredPermissionLevel": 3,
+  "requiredPermissionLevel": 4,
   "maxGroups": 256,
   "maxEntriesPerGroup": 256,
   "maxTotalEntries": 8192
 }
 ```
 
-`requiredPermissionLevel` is the **minimum permission level required to use any mod feature** (viewing the region list/outlines, creating and managing groups and sub-regions, importing, and so on are all gated by this one value). It defaults to `3` and accepts `0`–`4`; out-of-range values are clamped:
+`requiredPermissionLevel` is the **minimum permission level required to use any mod feature** (viewing the region list/outlines, creating and managing groups and sub-regions, importing, and so on are all gated by this one value). It defaults to `4` and accepts `0`–`4`; out-of-range values are clamped:
 
 | Value | Permission |
 |---|---|
 | `0` | Everyone, including ordinary players |
 | `1` | MODERATOR (command permission level 1) |
 | `2` | GAMEMASTER (level 2) |
-| `3` | ADMIN (level 3, default) |
-| `4` | OWNER (level 4) |
+| `3` | ADMIN (level 3) |
+| `4` | OWNER (level 4, default) |
 
-Higher levels automatically satisfy lower ones. Vanilla's `/op` actually grants level **4** by default (`op-permission-level=4`), so normal OPs satisfy the default requirement of 3; set the value to `4` if only owners should have access.
+Higher levels automatically satisfy lower ones. Vanilla's `/op` grants level **4** by default (`op-permission-level=4`), which matches the default requirement: only players with level 4 permission (such as normal OPs) can use mod features. Setting the value to 3 lets level-3 admins and level-4 owners use them, and so on; setting it to 0 allows every player.
 
 - **Restart the server** after editing the file. The old per-feature `maikuaidoufu_masa_tool-permissions.json`, `ownerBypass` and `/masatool reload` were all removed; the old permissions file is no longer read and may be deleted.
 - Players below the required level receive no region list or outline data, and the server rejects their action requests. Pressing a GUI-opening hotkey in game does not open the menu; a red chat message appears instead: `模组Doufu's Masa Tool所需的最低权限为n` (`n` is the configured required level, shown in Chinese; the English client uses an English translation of the same message). The server still re-checks every operation.
