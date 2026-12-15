@@ -40,6 +40,8 @@ class UiLabelsTest
         assertEquals("§c否§r", zh.get(NS + "label.no").getAsString());
         assertEquals("共 %s 个分组", zh.get(NS + "status.group_count").getAsString());
         assertEquals("共 %s 个区域", zh.get(NS + "status.region_count").getAsString());
+        assertEquals("打开界面", zh.get(NS + "config.name.open_gui").getAsString());
+        assertEquals("打开区域侦测器禁用", zh.get(NS + "config.name.open_regions").getAsString());
 
         for (String removed : new String[] {
             "button.switch", "button.highlight", "button.render_highlights",

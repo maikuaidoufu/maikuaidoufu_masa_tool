@@ -32,12 +32,16 @@ public final class GuiConfigMenu extends GuiConfigsBase
         }
     }
 
-    private Tab tab = Tab.RENDER;
+    private Tab tab;
 
     public GuiConfigMenu(Screen parent)
     {
         super(10, 50, MasaToolMod.MOD_ID, parent, "maikuaidoufu_masa_tool.title.config_menu");
         this.setParent(parent);
+        // Restore the last selected tab; fresh configs default to Rendering.
+        this.tab = Configs.CONFIG_MENU_TAB.getIntegerValue() == Tab.HOTKEYS.ordinal()
+            ? Tab.HOTKEYS
+            : Tab.RENDER;
     }
 
     @Override
@@ -57,11 +61,12 @@ public final class GuiConfigMenu extends GuiConfigsBase
             this.addButton(button, (clicked, mouseButton) ->
             {
                 this.tab = tab;
+                Configs.CONFIG_MENU_TAB.setIntegerValue(tab.ordinal());
+                Configs.saveConfig();
                 this.initGui();
             });
             x += width + 2;
         }
-
     }
 
     @Override
@@ -78,7 +83,7 @@ public final class GuiConfigMenu extends GuiConfigsBase
         return switch (this.tab)
         {
             case RENDER -> ConfigOptionWrapper.createFor(List.of(Configs.XRAY_HIGHLIGHTS));
-            case HOTKEYS -> ConfigOptionWrapper.createFor(List.of(Configs.OPEN_GUI));
+            case HOTKEYS -> ConfigOptionWrapper.createFor(List.of(Configs.OPEN_GUI, Configs.OPEN_REGIONS));
         };
     }
 

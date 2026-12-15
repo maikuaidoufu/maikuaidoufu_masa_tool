@@ -76,5 +76,6 @@
   "maikuaidoufu_masa_tool.button.wireframe": "Wireframe: %s",
   "maikuaidoufu_masa_tool.label.yes": "§aYes§r",
   "maikuaidoufu_masa_tool.label.no": "§cNo§r",
-  "maikuaidoufu_masa_tool.status.region_count": "%s region(s)"
+  "maikuaidoufu_masa_tool.status.region_count": "%s region(s)",
+  "maikuaidoufu_masa_tool.config.name.open_regions": "Open Observer Suppression"
 }
