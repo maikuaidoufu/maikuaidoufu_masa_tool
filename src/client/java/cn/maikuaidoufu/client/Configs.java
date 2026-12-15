@@ -25,8 +25,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Supplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 public final class Configs implements IConfigHandler
 {
@@ -71,37 +74,9 @@ public final class Configs implements IConfigHandler
         handler.load();
 
         OPEN_GUI.getKeybind().setCallback((IHotkeyCallback) (action, keybind) ->
-        {
-            if (action == KeyAction.PRESS)
-            {
-                Minecraft mc = Minecraft.getInstance();
-
-                if (mc.screen == null)
-                {
-                    GuiBase.openGui(new GuiMainMenu());
-                }
-
-                return true;
-            }
-
-            return false;
-        });
+            handleOpenHotkey(action, GuiMainMenu::new));
         OPEN_REGIONS.getKeybind().setCallback((IHotkeyCallback) (action, keybind) ->
-        {
-            if (action == KeyAction.PRESS)
-            {
-                Minecraft mc = Minecraft.getInstance();
-
-                if (mc.screen == null)
-                {
-                    GuiBase.openGui(new GuiGroupList(new GuiMainMenu()));
-                }
-
-                return true;
-            }
-
-            return false;
-        });
+            handleOpenHotkey(action, () -> new GuiGroupList(new GuiMainMenu())));
 
         InputEventHandler.getKeybindManager().registerKeybindProvider(new IKeybindProvider()
         {
@@ -118,6 +93,37 @@ public final class Configs implements IConfigHandler
                 manager.addHotkeysForCategory("Doufu's Masa Tool", "main", List.of(OPEN_GUI, OPEN_REGIONS));
             }
         });
+    }
+
+    private static boolean handleOpenHotkey(KeyAction action, Supplier<Screen> screenFactory)
+    {
+        if (action != KeyAction.PRESS)
+        {
+            return false;
+        }
+
+        Minecraft mc = Minecraft.getInstance();
+
+        if (mc.screen != null)
+        {
+            return true;
+        }
+
+        if (!ClientGroupStore.isAllowed())
+        {
+            if (mc.player != null)
+            {
+                mc.player.displayClientMessage(
+                    Component.translatable("maikuaidoufu_masa_tool.message.permission_required",
+                        ClientGroupStore.requiredPermissionLevel()),
+                    false);
+            }
+
+            return true;
+        }
+
+        GuiBase.openGui(screenFactory.get());
+        return true;
     }
 
     @Override

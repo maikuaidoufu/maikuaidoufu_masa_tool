@@ -32,7 +32,7 @@ class RegionPayloadSizeTest
         }
 
         int snapshotBytes = encodedSize(GroupListPayload.CODEC,
-            new GroupListPayload(RegionLimits.PROTOCOL_VERSION, Integer.MAX_VALUE, groups));
+            new GroupListPayload(RegionLimits.PROTOCOL_VERSION, true, 4, groups));
 
         System.out.println("Worst-case snapshot bytes: " + snapshotBytes);
         assertTrue(snapshotBytes > RegionLimits.MAX_PAYLOAD_SIZE,

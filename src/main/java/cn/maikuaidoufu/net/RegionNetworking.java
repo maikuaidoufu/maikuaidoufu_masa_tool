@@ -1,12 +1,10 @@
 package cn.maikuaidoufu.net;
 
 import cn.maikuaidoufu.MasaToolMod;
-import cn.maikuaidoufu.permissions.Feature;
 import cn.maikuaidoufu.region.Box;
 import cn.maikuaidoufu.region.RegionEntry;
 import cn.maikuaidoufu.region.RegionGroup;
 import cn.maikuaidoufu.region.RegionLimits;
-import cn.maikuaidoufu.server.FeaturePermissions;
 import cn.maikuaidoufu.server.RegionManager;
 import cn.maikuaidoufu.server.RegionPermissions;
 import cn.maikuaidoufu.server.RegionStore;
@@ -91,28 +89,20 @@ public final class RegionNetworking
             return;
         }
 
-        // Players without VIEW_REGIONS must not learn other players' region
-        // names, coordinates or owners. They still receive the snapshot so the
-        // client can show the correct permission state and protocol version.
-        List<RegionGroup> groups = FeaturePermissions.allows(player, Feature.VIEW_REGIONS)
-            ? RegionManager.getGroups()
-            : List.of();
+        // Players below the required permission level must not learn region
+        // names, coordinates or owners. They still receive the snapshot so
+        // the client can show the required level and protocol version.
+        boolean allowed = RegionPermissions.canUse(player);
+        List<RegionGroup> groups = allowed ? RegionManager.getGroups() : List.of();
 
         GroupListPayload payload = new GroupListPayload(
             RegionLimits.PROTOCOL_VERSION,
-            FeaturePermissions.mask(player),
+            allowed,
+            ServerConfig.requiredPermissionLevel(),
             groups
         );
 
         ServerPlayNetworking.send(player, payload);
-    }
-
-    public static void broadcast(MinecraftServer server)
-    {
-        for (ServerPlayer player : server.getPlayerList().getPlayers())
-        {
-            sendSnapshot(player);
-        }
     }
 
     /**
@@ -123,7 +113,7 @@ public final class RegionNetworking
     {
         for (ServerPlayer player : server.getPlayerList().getPlayers())
         {
-            if (FeaturePermissions.allows(player, Feature.VIEW_REGIONS)
+            if (RegionPermissions.canUse(player)
                 && ServerPlayNetworking.canSend(player, GroupUpsertPayload.TYPE))
             {
                 ServerPlayNetworking.send(player, new GroupUpsertPayload(group));
@@ -135,7 +125,7 @@ public final class RegionNetworking
     {
         for (ServerPlayer player : server.getPlayerList().getPlayers())
         {
-            if (FeaturePermissions.allows(player, Feature.VIEW_REGIONS)
+            if (RegionPermissions.canUse(player)
                 && ServerPlayNetworking.canSend(player, GroupRemovePayload.TYPE))
             {
                 ServerPlayNetworking.send(player, new GroupRemovePayload(groupId));
@@ -145,9 +135,9 @@ public final class RegionNetworking
 
     private static void handleCreateGroup(ServerPlayer player, MinecraftServer server, CreateGroupPayload payload)
     {
-        if (!FeaturePermissions.allows(player, Feature.CREATE_GROUP))
+        if (!RegionPermissions.canUse(player))
         {
-            message(player, "maikuaidoufu_masa_tool.message.no_permission");
+            permissionRequired(player);
             return;
         }
 
@@ -193,17 +183,17 @@ public final class RegionNetworking
 
     private static void handleCreateEntry(ServerPlayer player, MinecraftServer server, CreateEntryPayload payload)
     {
+        if (!RegionPermissions.canUse(player))
+        {
+            permissionRequired(player);
+            return;
+        }
+
         RegionGroup group = RegionManager.getGroup(payload.groupId());
 
         if (group == null)
         {
             message(player, "maikuaidoufu_masa_tool.message.group_missing");
-            return;
-        }
-
-        if (!RegionPermissions.canCreateEntry(player, group))
-        {
-            message(player, "maikuaidoufu_masa_tool.message.no_permission");
             return;
         }
 
@@ -249,24 +239,17 @@ public final class RegionNetworking
 
     private static void handleGroupControl(ServerPlayer player, MinecraftServer server, GroupControlPayload payload)
     {
+        if (!RegionPermissions.canUse(player))
+        {
+            permissionRequired(player);
+            return;
+        }
+
         RegionGroup group = RegionManager.getGroup(payload.groupId());
 
         if (group == null)
         {
             message(player, "maikuaidoufu_masa_tool.message.group_missing");
-            return;
-        }
-
-        boolean permitted = switch (payload.action())
-        {
-            case SET_ENABLED, RENAME -> RegionPermissions.canEditGroup(player, group);
-            case DELETE -> RegionPermissions.canDeleteGroup(player, group);
-            case CLEAR -> RegionPermissions.canClearGroup(player, group);
-        };
-
-        if (!permitted)
-        {
-            message(player, "maikuaidoufu_masa_tool.message.no_permission");
             return;
         }
 
@@ -320,6 +303,12 @@ public final class RegionNetworking
 
     private static void handleEntryControl(ServerPlayer player, MinecraftServer server, EntryControlPayload payload)
     {
+        if (!RegionPermissions.canUse(player))
+        {
+            permissionRequired(player);
+            return;
+        }
+
         RegionGroup group = RegionManager.getGroup(payload.groupId());
 
         if (group == null)
@@ -333,12 +322,6 @@ public final class RegionNetworking
         if (entry == null)
         {
             message(player, "maikuaidoufu_masa_tool.message.entry_missing");
-            return;
-        }
-
-        if (!RegionPermissions.canEditEntry(player, group, entry))
-        {
-            message(player, "maikuaidoufu_masa_tool.message.no_permission");
             return;
         }
 
@@ -372,6 +355,11 @@ public final class RegionNetworking
         }
 
         return saved;
+    }
+
+    private static void permissionRequired(ServerPlayer player)
+    {
+        message(player, "maikuaidoufu_masa_tool.message.permission_required", ServerConfig.requiredPermissionLevel());
     }
 
     private static boolean validDraft(MinecraftServer server, EntryDraft draft)

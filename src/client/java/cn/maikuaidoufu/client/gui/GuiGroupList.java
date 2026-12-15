@@ -4,7 +4,6 @@ import cn.maikuaidoufu.client.ClientActions;
 import cn.maikuaidoufu.client.ClientGroupStore;
 import cn.maikuaidoufu.client.GroupStoreListener;
 import cn.maikuaidoufu.client.compat.LitematicaSupport;
-import cn.maikuaidoufu.permissions.Feature;
 import cn.maikuaidoufu.region.RegionGroup;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiListBase;
@@ -49,10 +48,11 @@ public final class GuiGroupList
         createTopButtons();
 
         if (ClientGroupStore.isConnected()
-            && !ClientGroupStore.allows(Feature.VIEW_REGIONS))
+            && !ClientGroupStore.isAllowed())
         {
             addLabel(12, 48, getScreenWidth() - 24, 12, 0xFFFFAA55,
-                StringUtils.translate("maikuaidoufu_masa_tool.gui.no_view_permission"));
+                StringUtils.translate("maikuaidoufu_masa_tool.message.permission_required",
+                    ClientGroupStore.requiredPermissionLevel()));
         }
 
         if (!ClientGroupStore.isConnected())
@@ -119,7 +119,7 @@ public final class GuiGroupList
         // Top row: group count flush left, "Import from Litematica..." flush right.
         drawString(ctx, status, 12, 32, 0xFFAAAAAA);
 
-        if (ClientGroupStore.isConnected() && ClientGroupStore.groups().isEmpty())
+        if (ClientGroupStore.isConnected() && ClientGroupStore.isAllowed() && ClientGroupStore.groups().isEmpty())
         {
             String empty = StringUtils.translate("maikuaidoufu_masa_tool.status.no_groups");
             drawString(ctx, empty, getScreenWidth() / 2 - getStringWidth(empty) / 2, getScreenHeight() / 2, 0xFFAAAAAA);
