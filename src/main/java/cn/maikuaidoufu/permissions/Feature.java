@@ -1,7 +1,7 @@
 package cn.maikuaidoufu.permissions;
 
 /**
- * Server-side features whose required permission can be configured individually.
+ * Server-side region features whose required permission can be configured individually.
  *
  * <p>This enum is deliberately free of Minecraft/server classes: the client
  * reuses {@link #bit()} to decode the permission mask from the group snapshot,
@@ -25,10 +25,6 @@ public enum Feature
     ADD_REGION("addRegion"),
     /** Enable/disable or delete a sub-region. */
     EDIT_REGION("editRegion"),
-    /** Subscribe to the nether portal travel terminal. */
-    PORTAL_LOG("portalLog"),
-    /** Subscribe to / manage the chunk loading watcher. */
-    CHUNK_MONITOR("chunkMonitor"),
     /** Run /masatool reload. */
     RELOAD_CONFIG("reloadConfig");
 

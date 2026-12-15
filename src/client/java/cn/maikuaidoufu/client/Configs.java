@@ -12,7 +12,6 @@ import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.config.IConfigHandler;
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
 import fi.dy.masa.malilib.config.options.ConfigHotkey;
-import fi.dy.masa.malilib.config.options.ConfigInteger;
 import fi.dy.masa.malilib.event.InputEventHandler;
 import fi.dy.masa.malilib.hotkeys.IHotkeyCallback;
 import fi.dy.masa.malilib.hotkeys.IKeybindManager;
@@ -39,29 +38,14 @@ public final class Configs implements IConfigHandler
         "maikuaidoufu_masa_tool.config.name.open_gui",
         "maikuaidoufu_masa_tool.config.name.open_gui");
     public static final ConfigBoolean RENDER_HIGHLIGHTS = new ConfigBoolean("renderHighlights", true);
-    public static final ConfigBoolean VERIFIER_EXPORT = new ConfigBoolean(
-        "verifierExport",
-        true,
-        "maikuaidoufu_masa_tool.config.comment.verifier_export",
-        "maikuaidoufu_masa_tool.config.name.verifier_export",
-        "maikuaidoufu_masa_tool.config.name.verifier_export");
     public static final ConfigBoolean XRAY_HIGHLIGHTS = new ConfigBoolean(
         "xrayHighlights",
         false,
         "maikuaidoufu_masa_tool.config.comment.xray_render",
         "maikuaidoufu_masa_tool.config.name.xray_render",
         "maikuaidoufu_masa_tool.config.name.xray_render");
-    public static final ConfigInteger LOG_CACHE_SIZE = new ConfigInteger(
-        "logCacheSize",
-        1000,
-        100,
-        10000,
-        "maikuaidoufu_masa_tool.config.comment.log_cache_size",
-        "maikuaidoufu_masa_tool.config.name.log_cache_size",
-        "maikuaidoufu_masa_tool.config.name.log_cache_size");
-
     public static final List<IConfigBase> OPTIONS =
-        List.of(RENDER_HIGHLIGHTS, XRAY_HIGHLIGHTS, VERIFIER_EXPORT, LOG_CACHE_SIZE);
+        List.of(RENDER_HIGHLIGHTS, XRAY_HIGHLIGHTS);
 
     private Configs()
     {

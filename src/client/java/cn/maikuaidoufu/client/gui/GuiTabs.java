@@ -10,8 +10,6 @@ public final class GuiTabs
     {
         GENERAL,
         GROUPS,
-        PORTAL,
-        CHUNK,
         HOTKEYS
     }
 
@@ -41,8 +39,6 @@ public final class GuiTabs
             case GENERAL -> StringUtils.translate("maikuaidoufu_masa_tool.tab.general");
             case HOTKEYS -> StringUtils.translate("maikuaidoufu_masa_tool.tab.hotkeys");
             case GROUPS -> StringUtils.translate("maikuaidoufu_masa_tool.tab.regions");
-            case PORTAL -> StringUtils.translate("maikuaidoufu_masa_tool.tab.portal");
-            case CHUNK -> StringUtils.translate("maikuaidoufu_masa_tool.tab.chunk");
         };
     }
 
@@ -53,8 +49,6 @@ public final class GuiTabs
             case GENERAL -> new GuiGeneral();
             case HOTKEYS -> new GuiHotkeys();
             case GROUPS -> new GuiGroupList();
-            case PORTAL -> new GuiPortalLog();
-            case CHUNK -> new GuiChunkLog();
         });
     }
 }

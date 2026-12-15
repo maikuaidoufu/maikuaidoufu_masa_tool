@@ -1,9 +1,7 @@
 package cn.maikuaidoufu.server;
 
-import cn.maikuaidoufu.net.ChunkNetworking;
 import cn.maikuaidoufu.net.RegionNetworking;
 import cn.maikuaidoufu.permissions.Feature;
-import cn.maikuaidoufu.portal.PortalLog;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -45,19 +43,7 @@ public final class PermissionCommands
 
         for (ServerPlayer online : server.getPlayerList().getPlayers())
         {
-            // Revoke live subscriptions when the permission was taken away.
-            if (!FeaturePermissions.allows(online, Feature.PORTAL_LOG))
-            {
-                PortalLog.unsubscribe(online);
-            }
-
-            if (!FeaturePermissions.allows(online, Feature.CHUNK_MONITOR))
-            {
-                ChunkLoadMonitor.setSubscribed(online, false);
-            }
-
             RegionNetworking.sendSnapshot(online);
-            ChunkNetworking.sendState(online);
         }
 
         source.sendSuccess(() ->

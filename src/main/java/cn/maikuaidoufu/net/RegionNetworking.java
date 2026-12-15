@@ -2,7 +2,6 @@ package cn.maikuaidoufu.net;
 
 import cn.maikuaidoufu.MasaToolMod;
 import cn.maikuaidoufu.permissions.Feature;
-import cn.maikuaidoufu.portal.PortalLog;
 import cn.maikuaidoufu.region.Box;
 import cn.maikuaidoufu.region.RegionEntry;
 import cn.maikuaidoufu.region.RegionGroup;
@@ -36,10 +35,8 @@ public final class RegionNetworking
         PayloadTypeRegistry.playC2S().registerLarge(GroupControlPayload.TYPE, GroupControlPayload.CODEC, RegionLimits.MAX_PAYLOAD_SIZE);
         PayloadTypeRegistry.playC2S().registerLarge(EntryControlPayload.TYPE, EntryControlPayload.CODEC, RegionLimits.MAX_PAYLOAD_SIZE);
         PayloadTypeRegistry.playC2S().register(RequestSnapshotPayload.TYPE, RequestSnapshotPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(PortalTogglePayload.TYPE, PortalTogglePayload.CODEC);
 
         PayloadTypeRegistry.playS2C().registerLarge(GroupListPayload.TYPE, GroupListPayload.CODEC, RegionLimits.MAX_PAYLOAD_SIZE);
-        PayloadTypeRegistry.playS2C().register(PortalEventPayload.TYPE, PortalEventPayload.CODEC);
     }
 
     public static void registerServerHandlers()
@@ -58,9 +55,6 @@ public final class RegionNetworking
         );
         ServerPlayNetworking.registerGlobalReceiver(RequestSnapshotPayload.TYPE, (payload, context) ->
             context.server().execute(() -> sendSnapshot(context.player()))
-        );
-        ServerPlayNetworking.registerGlobalReceiver(PortalTogglePayload.TYPE, (payload, context) ->
-            context.server().execute(() -> handlePortalToggle(context.player(), payload))
         );
     }
 
@@ -293,19 +287,6 @@ public final class RegionNetworking
 
         RegionStore.save();
         broadcast(server);
-    }
-
-    private static void handlePortalToggle(ServerPlayer player, PortalTogglePayload payload)
-    {
-        // Unsubscribing is always allowed, even if the permission was revoked
-        // while the player was online.
-        if (payload.enabled() && !FeaturePermissions.allows(player, Feature.PORTAL_LOG))
-        {
-            message(player, "maikuaidoufu_masa_tool.message.no_permission");
-            return;
-        }
-
-        PortalLog.setSubscribed(player, payload.enabled());
     }
 
     private static boolean validDraft(MinecraftServer server, EntryDraft draft)

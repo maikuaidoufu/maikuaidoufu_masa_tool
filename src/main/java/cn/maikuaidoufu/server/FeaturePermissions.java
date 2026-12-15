@@ -21,8 +21,8 @@ import net.minecraft.server.permissions.Permissions;
 
 /**
  * Reads {@code config/maikuaidoufu_masa_tool-permissions.json} and answers every
- * server-side permission question. Each feature defaults to {@link Level#OPS},
- * matching the previous hard-coded "OP only" behaviour.
+ * server-side region permission question. Each feature defaults to
+ * {@link Level#OPS}, matching the previous hard-coded "OP only" behaviour.
  *
  * <p>The configuration is a snapshot loaded on server start and on
  * {@code /masatool reload}; permission checks only read an immutable map, so
@@ -51,7 +51,7 @@ public final class FeaturePermissions
     private static final String LEGACY_COMMENT_KEY = "_comment";
 
     private static final List<String> DEFAULT_HEADER = List.of(
-        "// 权限配置：每一项控制一个功能所需的权限，默认全部 OPS。",
+        "// 区域功能权限配置：每一项控制一个区域操作所需的权限，默认全部 OPS。",
         "// 可选值：EVERYONE（所有人）/ MODERATOR / OPS / ADMIN / OWNER（对应命令权限 1~4 级，高档满足低档）/ NOBODY（禁用，连 OP 也不能用）。",
         "// OPS = 命令权限等级 2。修改后执行 /masatool reload 或重启服务器生效；手写注释在自动重写时会被保留。"
     );
@@ -129,6 +129,16 @@ public final class FeaturePermissions
             for (Map.Entry<Feature, Level> entry : parsed.entrySet())
             {
                 mutable.putIfAbsent(entry.getKey(), entry.getValue());
+            }
+
+            // Drop keys that no longer belong to any feature (for example the
+            // removed portalLog / chunkMonitor entries from older configs).
+            for (String key : root.keySet())
+            {
+                if (!isFeatureKey(key) && !OWNER_BYPASS_KEY.equals(key))
+                {
+                    needsRewrite = true;
+                }
             }
 
             boolean bypass = false;
@@ -249,10 +259,21 @@ public final class FeaturePermissions
             case CLEAR_GROUP -> "清空组内所有子区域（默认组仍需本权限）";
             case ADD_REGION -> "向普通组添加子区域";
             case EDIT_REGION -> "启用/禁用、删除子区域";
-            case PORTAL_LOG -> "订阅地狱门传送日志";
-            case CHUNK_MONITOR -> "订阅/管理区块加载检测";
             case RELOAD_CONFIG -> "执行 /masatool reload 热重载本配置";
         };
+    }
+
+    private static boolean isFeatureKey(String key)
+    {
+        for (Feature feature : Feature.values())
+        {
+            if (feature.configKey().equals(key))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static boolean allows(ServerPlayer player, Feature feature)

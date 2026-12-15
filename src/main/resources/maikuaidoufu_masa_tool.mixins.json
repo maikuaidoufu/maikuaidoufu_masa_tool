@@ -4,10 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": [
-    "ChunkMapMixin",
-    "NetherPortalBlockMixin",
-    "ObserverBlockMixin",
-    "PortalForcerMixin"
+    "ObserverBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1
